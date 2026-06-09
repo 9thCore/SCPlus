@@ -256,6 +256,27 @@ namespace SCPlus.patch.variable
                 .Complexity(ComplexityType.ADVANCED)
                 .AsNumber()
                 .Register();
+
+            new VariableBuilder("global_infectiousness", "World")
+                .Category(CategoryType.DISEASE_STATS)
+                .DefaultSCPlusTranslation()
+                .Complexity(ComplexityType.ADVANCED)
+                .AsNumber()
+                .Register();
+
+            new VariableBuilder("global_severity", "World")
+                .Category(CategoryType.DISEASE_STATS)
+                .DefaultSCPlusTranslation()
+                .Complexity(ComplexityType.ADVANCED)
+                .AsNumber()
+                .Register();
+
+            new VariableBuilder("global_lethality", "World")
+                .Category(CategoryType.DISEASE_STATS)
+                .DefaultSCPlusTranslation()
+                .Complexity(ComplexityType.ADVANCED)
+                .AsNumber()
+                .Register();
         }
     }
 }

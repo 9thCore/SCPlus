@@ -217,6 +217,24 @@ namespace SCPlus.patch.lang.localization
                 "vampire_obituary_count",
                 "Vampire obituary count",
                 "Local vampire death count. Increases by 1 when a vampire dies, but gets reset to 0 by a main-game event and causes a pop-up (cannot be disabled). A custom event that resets this should run before the main-game event, though");
+
+            LanguageRegister.RegisterSCPlusVariable(
+                LANGUAGE,
+                "global_infectiousness",
+                "Real Infectivity",
+                "The actual infectivity value, as can be seen in the trend graph. May exceed the \"Infectivity\" value for up to a day, after which it is limited, as it acts as a \"maximum\" value. Otherwise, will trend towards the aforementioned maximum, in a roughly exponential manner.");
+
+            LanguageRegister.RegisterSCPlusVariable(
+                LANGUAGE,
+                "global_severity",
+                "Real Severity",
+                "The actual severity value, as can be seen in the trend graph. May exceed the \"Severity\" value for up to a day, after which it is limited, as it acts as a \"maximum\" value. Otherwise, will trend towards the aforementioned maximum, in a roughly exponential manner.");
+
+            LanguageRegister.RegisterSCPlusVariable(
+                LANGUAGE,
+                "global_lethality",
+                "Real Lethality",
+                "The actual lethality value, as can be seen in the trend graph. May exceed the \"Lethality\" value for up to a day, after which it is limited, as it acts as a \"maximum\" value. Otherwise, will trend towards the aforementioned maximum, in a roughly exponential manner.");
         }
 
         internal static void ExtraFunctionalityTranslations()
