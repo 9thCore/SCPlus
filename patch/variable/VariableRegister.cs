@@ -284,6 +284,22 @@ namespace SCPlus.patch.variable
                 .Complexity(ComplexityType.ADVANCED)
                 .AsEnum(typeof(ECastleState))
                 .Register();
+
+            new VariableBuilder("crystal_terrain", "Country")
+                .Category(CategoryType.COUNTRY_DATA)
+                .DefaultSCPlusTranslation()
+                .Complexity(ComplexityType.ADVANCED)
+                .AsCustomType(typeof(float), typeof(Country))
+                .AsNumber()
+                .Register();
+
+            new VariableBuilder("shatter_animation_seconds", "Country")
+                .Category(CategoryType.COUNTRY_DATA)
+                .DefaultSCPlusTranslation()
+                .Complexity(ComplexityType.ADVANCED)
+                .AsCustomType(typeof(float), typeof(Country))
+                .AsNumber()
+                .Register();
         }
     }
 }

@@ -166,6 +166,12 @@ namespace SCPlus.patch.variable
             return this;
         }
 
+        internal VariableBuilder AsCustomType(Type type, Type declaringClass)
+        {
+            VariableHelpers.CustomTypes.Add(eventVariable, new(type, declaringClass));
+            return this;
+        }
+
         internal void Register()
         {
             VariableHelpers.RegisterVariable(eventVariable);

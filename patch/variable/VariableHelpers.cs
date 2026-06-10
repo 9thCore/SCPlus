@@ -103,6 +103,30 @@ namespace SCPlus.patch.variable
             }
         }
 
+        internal static bool TryGetVariableType(EventVariable eventVariable, out Type result)
+        {
+            if (!CustomTypes.TryGetValue(eventVariable, out var data))
+            {
+                result = null;
+                return false;
+            }
+
+            result = data.VariableType;
+            return true;
+        }
+
+        internal static bool TryGetDeclaringClass(EventVariable eventVariable, out Type result)
+        {
+            if (!CustomTypes.TryGetValue(eventVariable, out var data))
+            {
+                result = null;
+                return false;
+            }
+
+            result = data.DeclaringClass;
+            return true;
+        }
+
         internal enum File
         {
             LOCALDISEASE,
@@ -117,5 +141,9 @@ namespace SCPlus.patch.variable
             EXPRESSION = 2,
             OUTCOME = 4
         }
+
+        internal static readonly Dictionary<EventVariable, CustomTypeData> CustomTypes = [];
+
+        internal record struct CustomTypeData(Type VariableType, Type DeclaringClass);
     }
 }
