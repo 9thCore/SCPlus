@@ -277,6 +277,13 @@ namespace SCPlus.patch.variable
                 .Complexity(ComplexityType.ADVANCED)
                 .AsNumber()
                 .Register();
+
+            new VariableBuilder("Change_castle_state", "Country")
+                .Category(CategoryType.VAMPIRE)
+                .DefaultSCPlusTranslation()
+                .Complexity(ComplexityType.ADVANCED)
+                .AsEnum(typeof(ECastleState))
+                .Register();
         }
     }
 }

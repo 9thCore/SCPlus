@@ -235,6 +235,12 @@ namespace SCPlus.patch.lang.localization
                 "global_lethality",
                 "Real Lethality",
                 "The actual lethality value, as can be seen in the trend graph. May exceed the \"Lethality\" value for up to a day, after which it is limited, as it acts as a \"maximum\" value. Otherwise, will trend towards the aforementioned maximum, in a roughly exponential manner.");
+
+            LanguageRegister.RegisterSCPlusVariable(
+                LANGUAGE,
+                "Change_castle_state",
+                "Change Vampire Lair/Castle State",
+                "Activate, destroy or remove the vampire lair in the country.");
         }
 
         internal static void ExtraFunctionalityTranslations()
