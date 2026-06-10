@@ -129,6 +129,14 @@ namespace SCPlus.patch.lang
             }
         }
 
+        internal static void InitExposeDiseaseColors()
+        {
+            foreach (Handler pair in LANGUAGE_HANDLERS.Values)
+            {
+                RunMethod(pair.Type, pair.Attribute.exposeDiseaseColors);
+            }
+        }
+
         internal static void RegisterSCPlusVariableFromExisting(string language, string commonSuffix, string existingVariable = null, string namePrefix = "", string nameSuffix = "", string tooltipPrefix = "", string tooltipSuffix = "")
         {
             RegisterSCPlusVariable(

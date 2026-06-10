@@ -16,6 +16,7 @@ namespace SCPlus.plugin
         public const string CATEGORY_VARIABLE = "Variable";
         public const string CATEGORY_EVENT = "Event";
         public const string CATEGORY_TRAIT = "Trait";
+        public const string CATEGORY_DISEASE = "Disease";
 
         public const string PATCH_TRANSLATION_LOWERCASING_DESC = "Patch translation code to return un-lowercased text, if the string is not localised.";
         public const string DISEASE_SHAPE_NAME_FIX_DESC = "Patch the \"Disease shape\" setting to be ordered like basegame plague type ordering and remove the erronous \"empty\" setting.";
@@ -28,6 +29,7 @@ namespace SCPlus.plugin
         public const string PER_COUNTRY_EVENT_FUNCTIONALITY_DESC = "Allow creation of a special \"per-country\" event type, which will run for every country.";
         public const string EXPAND_TRAIT_FUNCTIONALITY_DESC = $"Expand possibilities with a trait, exposing inaccessible functionality. Synergies with {nameof(expandEventFunctionality)} (Trait Lock)";
         public const string REPLACE_TRAIT_REQUIREMENT_DESC = $"Subtype of {nameof(expandTraitFunctionality)} (will not work without), replaces trait requirement selection with custom implementation and adds \"not\" variants (allows more than 3 traits per type)";
+        public const string EXPOSE_MORE_DISEASE_COLORS_DESC = "Expose more disease colors for use in scenarios.";
 
 #if (!MELON_LOADER)
         internal static readonly ConfigFile config = new(Path.Combine(Paths.ConfigPath, "SCPlus.cfg"), true);
@@ -42,6 +44,7 @@ namespace SCPlus.plugin
         internal static ConfigEntry<bool> perCountryEventFunctionality;
         internal static ConfigEntry<bool> expandTraitFunctionality;
         internal static ConfigEntry<bool> replaceTraitRequirement;
+        internal static ConfigEntry<bool> exposeMoreDiseaseColors;
 
         internal static void Awake()
         {
@@ -110,6 +113,12 @@ namespace SCPlus.plugin
                 nameof(replaceTraitRequirement),
                 true,
                 REPLACE_TRAIT_REQUIREMENT_DESC);
+
+            exposeMoreDiseaseColors = config.Bind(
+                CATEGORY_DISEASE,
+                nameof(exposeMoreDiseaseColors),
+                true,
+                EXPOSE_MORE_DISEASE_COLORS_DESC);
         }
 #else
         private static MelonPreferences_Category CategoryQOL;

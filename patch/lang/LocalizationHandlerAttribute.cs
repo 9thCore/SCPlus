@@ -14,6 +14,7 @@ namespace SCPlus.patch.lang
         internal readonly string patchedVariables;
         internal readonly string widenedAccess;
         internal readonly string describeVariableType;
+        internal readonly string exposeDiseaseColors;
 
         internal LocalizationHandlerAttribute(
             string language,
@@ -23,7 +24,8 @@ namespace SCPlus.patch.lang
             string techExtraFunctionality,
             string patchedVariables,
             string widenedAccess,
-            string describeVariableType)
+            string describeVariableType,
+            string exposeDiseaseColors)
         {
             this.language = language;
             this.moreVariables = moreVariables;
@@ -33,6 +35,7 @@ namespace SCPlus.patch.lang
             this.patchedVariables = patchedVariables;
             this.widenedAccess = widenedAccess;
             this.describeVariableType = describeVariableType;
+            this.exposeDiseaseColors = exposeDiseaseColors;
         }
     }
 }

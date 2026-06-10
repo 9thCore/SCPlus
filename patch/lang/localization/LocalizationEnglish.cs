@@ -10,7 +10,8 @@ namespace SCPlus.patch.lang.localization
         techExtraFunctionality: nameof(TechExtraFunctionalityTranslations),
         patchedVariables: nameof(PatchedVariableNamesTranslations),
         widenedAccess: nameof(WidenedAccessVariableTranslations),
-        describeVariableType: nameof(DescribeVariableTypeTranslations))]
+        describeVariableType: nameof(DescribeVariableTypeTranslations),
+        exposeDiseaseColors: nameof(ExposeDiseaseColorsTranslations))]
     internal static class LocalizationEnglish
     {
         private const string LANGUAGE = "English";
@@ -464,6 +465,12 @@ namespace SCPlus.patch.lang.localization
         internal static void DescribeVariableTypeTranslations()
         {
             LanguageRegister.DefaultDescribeVariableTypes(LANGUAGE);
+        }
+
+        internal static void ExposeDiseaseColorsTranslations()
+        {
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "DiseaseColor_Pink", $"{LanguageRegister.SCPLUS_PREFIX} Pink");
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "DiseaseColor_Xenolith", $"{LanguageRegister.SCPLUS_PREFIX} Xenolith");
         }
     }
 }
