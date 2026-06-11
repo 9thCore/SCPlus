@@ -31,19 +31,6 @@ Some features may not be available on the `x86` build of the mod. They will be m
 
 # Installation
 
-## Melonloader installation
-- [Download "Melonloader x64"](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.1)
-- Extract it into Plague Inc. Evolved's files, such that `version.dll` and `MelonLoader` are in the same folder as `PlagueIncSC.exe`
-- Run the Scenario Creator, either from in-game or from the files (`PlagueIncSC.exe`)
-- Melonloader automatically comes with a *console* that opens when the Scenario Creator is opened.
-- Check existence of `PlagueInc/ScenarioCreator/Mods` and `PlagueInc/ScenarioCreator/UserData`
-- Obtain a copy of the compiled dll (whether this is through building the mod yourself, or through [Releases](https://github.com/9thCore/SCPlus/releases), your choice)
-- Download the `x64` Melonloader mod build, or build on the `Melon` configuration **with `x64` platform configuration**
-- Drop mod into Scenario Creator files: `PlagueInc/ScenarioCreator/Mods/SCPlus/the_mod_file.dll`
-- Run the Scenario Creator, either from in-game or from the files (`PlagueIncSC.exe`)
-- Check existence of `PlagueInc/ScenarioCreator/UserData/SCPlus.cfg`
-- If it exists, the mod has been correctly installed! This is the config through which you can choose what features to use
-
 ## BepInEx installation
 Some steps may vary between the `x86` and `x64` mod builds. They will be marked by their version.
 
@@ -58,6 +45,21 @@ Some steps may vary between the `x86` and `x64` mod builds. They will be marked 
 - `(x64)` Run the Scenario Creator, either from in-game or from the files (`PlagueIncSC.exe`)
 - `(x86)` Run `PlagueIncSC.exe` from the files
 - Check existence of `PlagueInc/ScenarioCreator/BepInEx/config/SCPlus.cfg`
+- If it exists, the mod has been correctly installed! This is the config through which you can choose what features to use
+
+## Melonloader installation (Deprecated)
+#### This repository will, since 1.4.0, no longer contain Melonloader binaries, nor keep the Melonloader-specific code up-to-date. You're free to fork, update and build yourself, but I suggest just installing through BepInEx instead.
+
+- [Download "Melonloader x64"](https://github.com/LavaGang/MelonLoader/releases/tag/v0.7.1)
+- Extract it into Plague Inc. Evolved's files, such that `version.dll` and `MelonLoader` are in the same folder as `PlagueIncSC.exe`
+- Run the Scenario Creator, either from in-game or from the files (`PlagueIncSC.exe`)
+- Melonloader automatically comes with a *console* that opens when the Scenario Creator is opened.
+- Check existence of `PlagueInc/ScenarioCreator/Mods` and `PlagueInc/ScenarioCreator/UserData`
+- Obtain a copy of the compiled dll (whether this is through building the mod yourself, or through [Releases](https://github.com/9thCore/SCPlus/releases), your choice)
+- Download the `x64` Melonloader mod build, or build on the `Melon` configuration **with `x64` platform configuration**
+- Drop mod into Scenario Creator files: `PlagueInc/ScenarioCreator/Mods/SCPlus/the_mod_file.dll`
+- Run the Scenario Creator, either from in-game or from the files (`PlagueIncSC.exe`)
+- Check existence of `PlagueInc/ScenarioCreator/UserData/SCPlus.cfg`
 - If it exists, the mod has been correctly installed! This is the config through which you can choose what features to use
 
 ## Changing modloaders
