@@ -248,15 +248,14 @@ namespace SCPlus.patch.lang.localization
                 "crystal_terrain",
                 "Crystal terrain",
                 "How much the terrain in this country should be Xenolith crystallized, in the range [0, 1]. 0 is normal, 1 is completely crystallised.\n" +
-                "Does nothing besides the visual effect, and will not update by itself, if not on the Xenolith disease type.\n" +
-                "Does not seem to display if the country is inert.");
+                "Does nothing besides the visual effect, and will not update by itself, if not on the Xenolith disease type.");
 
             LanguageRegister.RegisterSCPlusVariable(
                 LANGUAGE,
                 "shatter_animation_seconds",
                 "Shatter days left",
                 "How many days left the shatter active ability has in this country. Can be set to a positive value to display the visual effect.\n" +
-                "Does nothing besides the visual effect, and will not update by itself, if not on the Xenolith disease type.\n");
+                "Does nothing besides the visual effect, and will not update by itself, if not on the Xenolith disease type.");
 
             LanguageRegister.RegisterSCPlusVariable(
                 LANGUAGE,
