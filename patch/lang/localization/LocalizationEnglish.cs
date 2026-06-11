@@ -11,7 +11,8 @@ namespace SCPlus.patch.lang.localization
         patchedVariables: nameof(PatchedVariableNamesTranslations),
         widenedAccess: nameof(WidenedAccessVariableTranslations),
         describeVariableType: nameof(DescribeVariableTypeTranslations),
-        exposeDiseaseColors: nameof(ExposeDiseaseColorsTranslations))]
+        exposeDiseaseColors: nameof(ExposeDiseaseColorsTranslations),
+        liftTechTypeCheck: nameof(LiftTechTypeCheckTranslations))]
     internal static class LocalizationEnglish
     {
         private const string LANGUAGE = "English";
@@ -513,6 +514,18 @@ namespace SCPlus.patch.lang.localization
         {
             LanguageRegister.RegisterSCPlusLine(LANGUAGE, "DiseaseColor_Pink", $"{LanguageRegister.SCPLUS_PREFIX} Pink");
             LanguageRegister.RegisterSCPlusLine(LANGUAGE, "DiseaseColor_Xenolith", $"{LanguageRegister.SCPLUS_PREFIX} Xenolith");
+        }
+
+        internal static void LiftTechTypeCheckTranslations()
+        {
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "UI_AA_reanimate", $"{LanguageRegister.SCPLUS_PREFIX} Zombie reanimate");
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "UI_AA_zombie_horde", $"{LanguageRegister.SCPLUS_PREFIX} Zombie horde");
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "UI_AA_rampage", $"{LanguageRegister.SCPLUS_PREFIX} Ape rampage");
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "UI_AA_move", $"{LanguageRegister.SCPLUS_PREFIX} Ape travel");
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "UI_AA_create_colony", $"{LanguageRegister.SCPLUS_PREFIX} Ape colony");
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "UI_AA_bloodrage", $"{LanguageRegister.SCPLUS_PREFIX} Blood rage");
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "UI_AA_vampiretravel", $"{LanguageRegister.SCPLUS_PREFIX} Vampire travel");
+            LanguageRegister.RegisterSCPlusLine(LANGUAGE, "UI_AA_castle", $"{LanguageRegister.SCPLUS_PREFIX} Vampire lair");
         }
     }
 }
