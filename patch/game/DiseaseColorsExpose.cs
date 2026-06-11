@@ -1,8 +1,6 @@
 ﻿using HarmonyLib;
 using SCPlus.patch.lang;
 using SCPlus.plugin;
-using System.Collections;
-using UnityEngine;
 
 namespace SCPlus.patch.game
 {
@@ -10,6 +8,9 @@ namespace SCPlus.patch.game
     {
         private static void Register(CScenarioScreen screen)
         {
+#if USE_32_COMPAT
+            Plugin.LogWarning($"Cannot apply {nameof(DiseaseColorsExpose)}, for the mod has been built on the 32-bit compatibility patch.");
+#else
             UIDropdownPopupList dropdown;
 
             if (screen.colourObjects == null
@@ -21,6 +22,7 @@ namespace SCPlus.patch.game
             }
 
             Util.AddElementsSafe(dropdown, new("DiseaseColor_Pink", "pink", true), new("DiseaseColor_Xenolith", "xenolith", true));
+#endif
         }
 
         [HarmonyPatch(typeof(CScenarioScreen), nameof(CScenarioScreen.Initialise))]
