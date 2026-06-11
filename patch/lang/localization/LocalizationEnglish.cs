@@ -266,6 +266,24 @@ namespace SCPlus.patch.lang.localization
 
             LanguageRegister.RegisterLine(LANGUAGE, "UI_Enum_IS_INERT", $"{LanguageRegister.SCPLUS_PREFIX} Inert");
             LanguageRegister.RegisterLine(LANGUAGE, "UI_Enum_NOT_INERT", $"{LanguageRegister.SCPLUS_PREFIX} Not inert");
+
+            LanguageRegister.RegisterSCPlusVariable(
+                LANGUAGE,
+                "continent_type",
+                "Continent",
+                "What continent the country is part of");
+
+            LanguageRegister.RegisterLine(LANGUAGE, "UI_Enum_NORTH_AMERICA", $"{LanguageRegister.SCPLUS_PREFIX} North America");
+            LanguageRegister.RegisterLine(LANGUAGE, "UI_Enum_SOUTH_AMERICA", $"{LanguageRegister.SCPLUS_PREFIX} South America");
+            LanguageRegister.RegisterLine(LANGUAGE, "UI_Enum_AFRICA", $"{LanguageRegister.SCPLUS_PREFIX} Africa");
+            LanguageRegister.RegisterLine(LANGUAGE, "UI_Enum_EUROPE", $"{LanguageRegister.SCPLUS_PREFIX} Europe");
+            LanguageRegister.RegisterLine(LANGUAGE, "UI_Enum_ASIA", $"{LanguageRegister.SCPLUS_PREFIX} Asia");
+
+            LanguageRegister.RegisterSCPlusVariable(
+                LANGUAGE,
+                "is_nexus_continent",
+                "In origin continent",
+                "Whether the country is part of the same continent as the starting country");
         }
 
         internal static void ExtraFunctionalityTranslations()

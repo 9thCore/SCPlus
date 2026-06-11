@@ -308,6 +308,22 @@ namespace SCPlus.patch.variable
                 .AsCustomType(typeof(SCPlus_InertStateDummy), typeof(Country))
                 .AsCheckableEnum(typeof(SCPlus_InertStateDummy))
                 .Register();
+
+            new VariableBuilder("continent_type", "Country")
+                .Category(CategoryType.COUNTRY_DATA)
+                .DefaultSCPlusTranslation()
+                .Complexity(ComplexityType.BASIC)
+                .AsCustomType(typeof(SCPlus_ContinentTypeDummy), typeof(Country))
+                .AsCheckableEnum(typeof(SCPlus_ContinentTypeDummy), settable: false)
+                .Register();
+
+            new VariableBuilder("is_nexus_continent", "Country")
+                .Category(CategoryType.COUNTRY_DATA)
+                .DefaultSCPlusTranslation()
+                .Complexity(ComplexityType.BASIC)
+                .AsCustomType(typeof(bool), typeof(LocalDisease))
+                .AsBoolean(BoolTypes.UI_True | BoolTypes.UI_False, settable: false)
+                .Register();
         }
     }
 }

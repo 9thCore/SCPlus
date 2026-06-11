@@ -128,18 +128,19 @@ namespace SCPlus.patch.variable
             return Condition().Outcome().Expression();
         }
 
-        internal VariableBuilder AsBoolean(BoolTypes types)
+        internal VariableBuilder AsBoolean(BoolTypes types, bool settable = true)
         {
             eventVariable.outcomeToggleDescription = JoinEnumFlags<BoolTypes>(types);
-            return Condition(ConditionOps.EQUAL | ConditionOps.NOT_EQUAL).Outcome(OutcomeOps.SET).Appearance(AppearanceType.BOOL);
+            Condition(ConditionOps.EQUAL | ConditionOps.NOT_EQUAL).Appearance(AppearanceType.BOOL);
+            return settable ? Outcome(OutcomeOps.SET) : this;
         }
 
-        internal VariableBuilder AsCheckableEnum(Type enumType)
+        internal VariableBuilder AsCheckableEnum(Type enumType, bool settable = true)
         {
-            return AsEnum(enumType).Condition(ConditionOps.EQUAL | ConditionOps.NOT_EQUAL);
+            return AsEnum(enumType, settable).Condition(ConditionOps.EQUAL | ConditionOps.NOT_EQUAL);
         }
 
-        internal VariableBuilder AsEnum(Type enumType)
+        internal VariableBuilder AsEnum(Type enumType, bool settable = true)
         {
             if (!enumType.IsEnum)
             {
@@ -148,7 +149,7 @@ namespace SCPlus.patch.variable
             }
 
             eventVariable.outcomeListData = GetEnumName(enumType);
-            return Outcome(OutcomeOps.SET);
+            return settable ? Outcome(OutcomeOps.SET) : this;
         }
 
         internal VariableBuilder Appearance(AppearanceType type)
