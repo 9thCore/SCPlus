@@ -194,11 +194,7 @@ namespace SCPlus.patch.variable
 
         private static string GetEnumName(Type enumType)
         {
-            if (enumType.ReflectedType == null)
-            {
-                return enumType.Name;
-            }
-            return $"{enumType.ReflectedType}.{enumType.Name}";
+            return enumType.Name;
         }
 
         internal enum CategoryType

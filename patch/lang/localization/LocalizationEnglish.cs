@@ -257,6 +257,16 @@ namespace SCPlus.patch.lang.localization
                 "Shatter days left",
                 "How many days left the shatter active ability has in this country. Can be set to a positive value to display the visual effect.\n" +
                 "Does nothing besides the visual effect, and will not update by itself, if not on the Xenolith disease type.\n");
+
+            LanguageRegister.RegisterSCPlusVariable(
+                LANGUAGE,
+                "inert_state",
+                "Inert state",
+                "Whether the country is currently inert from Xenolith meteors. Can be set to be enabled to display the visual effect.\n" +
+                "Does nothing besides the visual effect, and will not update by itself, if not on the Xenolith disease type.");
+
+            LanguageRegister.RegisterLine(LANGUAGE, "UI_Enum_IS_INERT", $"{LanguageRegister.SCPLUS_PREFIX} Inert");
+            LanguageRegister.RegisterLine(LANGUAGE, "UI_Enum_NOT_INERT", $"{LanguageRegister.SCPLUS_PREFIX} Not inert");
         }
 
         internal static void ExtraFunctionalityTranslations()

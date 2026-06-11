@@ -300,6 +300,14 @@ namespace SCPlus.patch.variable
                 .AsCustomType(typeof(float), typeof(Country))
                 .AsNumber()
                 .Register();
+
+            new VariableBuilder("inert_state", "Country")
+                .Category(CategoryType.COUNTRY_DATA)
+                .DefaultSCPlusTranslation()
+                .Complexity(ComplexityType.ADVANCED)
+                .AsCustomType(typeof(SCPlus_InertStateDummy), typeof(Country))
+                .AsCheckableEnum(typeof(SCPlus_InertStateDummy))
+                .Register();
         }
     }
 }
