@@ -25,6 +25,9 @@ Some features may not be available on the `x86` build of the mod. They will be m
 - Allow creation of a convenient "Per Country" event type, which will run for every country if conditions match
 	- Disabled by default
 - Force *mutation* of one of selected traits in an event
+- Allow showing all tech properties, even those of a different disease that will probably not take effect in the scenario
+- Allow enabling any* active abilities, regardless of the disease selected
+	- Active abilities not present in the binary of the Scenario Creator will **not** be accessible, because abilities are heavily intertwined with a static enumeration type (making it hard to deal with) and it would require injecting extra assets
 
  Features are categorised and toggleable in the config.
  For more details, see the [wiki](https://github.com/9thCore/SCPlus/wiki).
