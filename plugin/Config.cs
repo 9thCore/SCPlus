@@ -31,6 +31,7 @@ namespace SCPlus.plugin
         public const string REPLACE_TRAIT_REQUIREMENT_DESC = $"Subtype of {nameof(expandTraitFunctionality)} (will not work without), replaces trait requirement selection with custom implementation and adds \"not\" variants (allows more than 3 traits per type)";
         public const string EXPOSE_MORE_DISEASE_COLORS_DESC = "Expose more disease colors for use in scenarios.";
         public const string LIFT_TECH_TYPE_CHECK_DESC = "Removes the check for the current disease type related to traits.";
+        public const string ALLOW_EDIT_ALL_ABILITIES_DESC = "Allow editting all active abilities in the UI, even those not designed for the current disease.";
 
 #if (!MELON_LOADER)
         internal static readonly ConfigFile config = new(Path.Combine(Paths.ConfigPath, "SCPlus.cfg"), true);
@@ -47,6 +48,7 @@ namespace SCPlus.plugin
         internal static ConfigEntry<bool> replaceTraitRequirement;
         internal static ConfigEntry<bool> exposeMoreDiseaseColors;
         internal static ConfigEntry<bool> liftTechTypeCheck;
+        internal static ConfigEntry<bool> allowEditAllAbilities;
 
         internal static void Awake()
         {
@@ -127,6 +129,12 @@ namespace SCPlus.plugin
                 nameof(liftTechTypeCheck),
                 true,
                 LIFT_TECH_TYPE_CHECK_DESC);
+
+            allowEditAllAbilities = config.Bind(
+                CATEGORY_QOL,
+                nameof(allowEditAllAbilities),
+                true,
+                ALLOW_EDIT_ALL_ABILITIES_DESC);
         }
 #else
         private static MelonPreferences_Category CategoryQOL;
