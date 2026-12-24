@@ -33,6 +33,17 @@ namespace SCPlus.patch.game_event
             {
                 Plugin.LogWarning("Could not create tech mutation outcome type");
             }
+
+            if (!TryCreateDelegateOutcomeButton(template, menu, table2, stretch, "devolve_random_tech",
+                handle =>
+                {
+                    TabManager.instance.CloseAllTabMenus();
+                    handle.Save();
+                    handle.SyntaxTree = DevolveRandomTech();
+                }, out _))
+            {
+                Plugin.LogWarning("Could not create tech devolve outcome type");
+            }
         }
 
         private static bool TryCreateOverlayOutcomeButton(GameObject template, ExpressionMenu menu, UITable table, UIStretchMultiple stretch,
@@ -40,6 +51,7 @@ namespace SCPlus.patch.game_event
         {
             return TryCreateDelegateOutcomeButton(template, menu, table, stretch, label, handle =>
             {
+                TabManager.instance.CloseAllTabMenus();
                 handle.Save();
                 handle.SyntaxTree = EventNode.Null;
                 handle.OpenEditor(overlay);
@@ -57,8 +69,7 @@ namespace SCPlus.patch.game_event
 
             TabItem capture = tabItem;
             tabItem.RemoveEventDelegates();
-            tabItem.button.onClick.Add(
-                new EventDelegate(() => @delegate(capture.functionObject as EffectHandle)));
+            tabItem.button.onClick.Add(new EventDelegate(() => @delegate(capture.functionObject as EffectHandle)));
             tabItem.gameObject.AddComponent<TabItemSupressor>();
 
             return true;
@@ -171,8 +182,21 @@ namespace SCPlus.patch.game_event
             return true;
         }
 
+        private static bool TryPatch(EffectHandle handle, string id)
+        {
+            if (!handle.HasCurrent) return true;
+
+            if (handle.SyntaxTree.Type == id)
+            {
+                handle.ClickedDropdown();
+                return false;
+            }
+
+            return true;
+        }
+
         internal static EventNode EvolveRandomTech(string[] data) => new(EVOLVE_RANDOM_TECH_ID, IDList(data));
-        internal static EventNode DevolveRandomTech(string[] data) => new(DEVOLVE_RANDOM_TECH_ID, IDList(data));
+        internal static EventNode DevolveRandomTech() => new(DEVOLVE_RANDOM_TECH_ID);
         internal static readonly string EVOLVE_RANDOM_TECH_ID = "SCPLUS_evolve_random_tech";
         internal static readonly string DEVOLVE_RANDOM_TECH_ID = "SCPLUS_devolve_random_tech";
 
@@ -224,6 +248,23 @@ namespace SCPlus.patch.game_event
                         __result = CLocalisationManager.GetText(tag, ignoreErrors: true);
                         return false;
                     }
+                    else if (__instance.Type == DEVOLVE_RANDOM_TECH_ID)
+                    {
+                        string tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "devolve_random_tech_summary");
+                        __result = CLocalisationManager.GetText(tag, ignoreErrors: true);
+                        return false;
+                    }
+
+                    return true;
+                }
+
+                [HarmonyPatch(nameof(EventNode.IsNull), MethodType.Getter), HarmonyPrefix] private static bool IsNull(EventNode __instance, ref bool __result)
+                {
+                    if (__instance.Type == DEVOLVE_RANDOM_TECH_ID)
+                    {
+                        __result = true;
+                        return false;
+                    }
 
                     return true;
                 }
@@ -232,7 +273,8 @@ namespace SCPlus.patch.game_event
             [HarmonyPatch(typeof(EffectHandle))] private static class Handle
             {
                 [HarmonyPatch(nameof(EffectHandle.ClickedEditCurrent)), HarmonyPrefix] private static bool EditCurrent(EffectHandle __instance)
-                    => TryPatch(__instance, EVOLVE_RANDOM_TECH_ID, mutateOverlay);
+                    => TryPatch(__instance, EVOLVE_RANDOM_TECH_ID, mutateOverlay)
+                    && TryPatch(__instance, DEVOLVE_RANDOM_TECH_ID);
             }
 
             [HarmonyPatch(typeof(AlwaysBlock))] private static class Always
@@ -240,12 +282,11 @@ namespace SCPlus.patch.game_event
                 [HarmonyPatch(nameof(AlwaysBlock.XMLFromTree)), HarmonyPrefix] private static bool AlwaysXML(EventNode tree, ref EventOutcome __result)
                     => TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, EVOLVE_RANDOM_TECH_ID,
                         node => new() { evolveRandomTech = true, randomTech = IDList(node.Data) })
-                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, DEVOLVE_RANDOM_TECH_ID,
-                        node => new() { deEvolveRandomTech = true, randomTech = IDList(node.Data) });
+                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, DEVOLVE_RANDOM_TECH_ID, node => new() { deEvolveRandomTech = true });
 
                 [HarmonyPatch(nameof(AlwaysBlock.TreeFromXML)), HarmonyPrefix] private static bool AlwaysTree(EventOutcome outcome, ref EventNode __result)
                     => TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.evolveRandomTech, o => EvolveRandomTech(o.diseaseEffect.randomTech))
-                    && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.deEvolveRandomTech, o => EvolveRandomTech(o.diseaseEffect.randomTech));
+                    && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.deEvolveRandomTech, o => DevolveRandomTech());
             }
         }
     }

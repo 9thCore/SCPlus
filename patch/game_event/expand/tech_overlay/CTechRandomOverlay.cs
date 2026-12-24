@@ -15,8 +15,13 @@ namespace SCPlus.patch.game_event.tech_overlay
                     Plugin.LogWarning($"{nameof(CTechRandomOverlay)} has tech in the \"negative\" list. They will be ignored");
                 }
 
-                var ids = PositiveTech.Children.Select(node => node.Data);
-                return evolve ? ExtraFunctionality.EvolveRandomTech([.. ids]) : ExtraFunctionality.DevolveRandomTech([.. ids]);
+                if (evolve)
+                {
+                    var ids = PositiveTech.Children.Select(node => node.Data);
+                    return ExtraFunctionality.EvolveRandomTech([.. ids]);
+                }
+
+                return ExtraFunctionality.DevolveRandomTech();
             }
             set
             {
@@ -31,6 +36,12 @@ namespace SCPlus.patch.game_event.tech_overlay
                 {
                     Plugin.LogWarning($"Invalid node {value}, expected null or of type {ExtraFunctionality.EVOLVE_RANDOM_TECH_ID} or {ExtraFunctionality.DEVOLVE_RANDOM_TECH_ID}");
                     base.SyntaxTree = value;
+                    return;
+                }
+
+                if (!evolve)
+                {
+                    base.SyntaxTree = BlankTree;
                     return;
                 }
 

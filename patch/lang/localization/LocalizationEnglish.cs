@@ -292,7 +292,7 @@ namespace SCPlus.patch.lang.localization
             LanguageRegister.RegisterLine(
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Evolve random technology");
+                $"{LanguageRegister.SCPLUS_PREFIX} Mutate random technology");
 
             LanguageRegister.RegisterLine(
                 LANGUAGE,
@@ -312,22 +312,12 @@ namespace SCPlus.patch.lang.localization
             LanguageRegister.RegisterLine(
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "devolve_random_tech"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Un-mutate random technology");
+                $"{LanguageRegister.SCPLUS_PREFIX} Devolve random technology");
 
             LanguageRegister.RegisterLine(
                 LANGUAGE,
-                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "devolve_random_tech_summary_any"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Un-mutate random technology (any)");
-
-            LanguageRegister.RegisterLine(
-                LANGUAGE,
-                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "devolve_random_tech_summary_one"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Un-mutate technology ({{0}})");
-
-            LanguageRegister.RegisterLine(
-                LANGUAGE,
-                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "devolve_random_tech_summary_multiple"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Un-mutate random technology (multiple)");
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "devolve_random_tech_summary"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Devolve random technology (any)");
 
             LanguageRegister.RegisterTechScreen(
                 LANGUAGE,
