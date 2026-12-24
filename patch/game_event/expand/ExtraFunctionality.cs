@@ -97,6 +97,8 @@ namespace SCPlus.patch.game_event
             Array.Resize(ref stretch.containers, stretch.containers.Length + 1);
             stretch.containers[stretch.containers.Length - 1] = text.gameObject;
 
+            stretch.GetComponent<UISprite>().height += 50;
+
             return true;
         }
 
