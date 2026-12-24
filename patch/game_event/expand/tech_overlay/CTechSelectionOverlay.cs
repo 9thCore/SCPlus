@@ -2,25 +2,19 @@
 using SCPlus.patch.hierarchy;
 using System.Collections.Generic;
 using System.Linq;
-using SCPlus.patch.game;
 
 namespace SCPlus.patch.game_event
 {
     internal class CTechSelectionOverlay : CTechTriggerOverlay
     {
+        public override EventNode SyntaxTree
+        {
+            get => base.SyntaxTree;
+            set => base.SyntaxTree = value.IsNull ? BlankTree : value;
+        }
+
         public string tooltipPositiveText = "";
         public string tooltipNegativeText = "";
-
-        public override void ClickedApply()
-        {
-            CUIManager.instance.HideOverlay(this);
-            SetterHelper.eventScreen.SaveCurrentEvent();
-        }
-
-        public override void ClickedClose()
-        {
-            CUIManager.instance.HideOverlay(this);
-        }
 
         public override void NewTrigger(bool isTriggered, UITable table, ParameterCondition root, List<TriggerList> list)
         {
@@ -29,9 +23,10 @@ namespace SCPlus.patch.game_event
             TriggerList component = list.Last();
             if (component == null)
             {
-                Plugin.LogError($"Invalid: no last {nameof(TriggerList)} in list");
+                Plugin.LogWarning($"Invalid: no last {nameof(TriggerList)} in list");
                 return;
             }
+
             EditDescription(component, isTriggered);
         }
 
@@ -42,11 +37,15 @@ namespace SCPlus.patch.game_event
             TriggerList component = list.Last();
             if (component == null)
             {
-                Plugin.LogError($"Invalid: no last {nameof(TriggerList)} in list");
+                Plugin.LogWarning($"Invalid: no last {nameof(TriggerList)} in list");
                 return;
             }
+
             EditDescription(component, isTriggered);
         }
+
+        protected EventNode PositiveTech => base.SyntaxTree.Children[0];
+        protected EventNode NegativeTech => base.SyntaxTree.Children[1];
 
         private void EditDescription(TriggerList component, bool isPositive)
         {

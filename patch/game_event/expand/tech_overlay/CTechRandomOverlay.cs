@@ -1,77 +1,44 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using SCPlus.patch.game;
+﻿using System.Linq;
 
 namespace SCPlus.patch.game_event.tech_overlay
 {
     internal class CTechRandomOverlay : CTechSelectionOverlay
     {
-        public void Awake()
+        public bool evolve = true;
+
+        public override EventNode SyntaxTree
         {
-            addNonTriggered = addTriggered;
-        }
-
-        public override void ClickedApply()
-        {
-            base.ClickedApply();
-
-            List<string> randomTech = [];
-
-            EventNode selectedTech = SyntaxTree.Children[0];
-
-            foreach (EventNode child in selectedTech.Children)
+            get
             {
-                randomTech.Add(child.Data);
-            }
-
-            ExtraFunctionality.Data data = ExtraFunctionality.GetDataOrDefault(SetterHelper.eventScreen.CurrentEvent);
-            data.randomTech = [.. randomTech];
-        }
-
-        public override void Enter()
-        {
-            base.Enter();
-
-            if (!ExtraFunctionality.eventData.TryGetValue(SetterHelper.eventScreen.CurrentEvent, out ExtraFunctionality.Data data)
-                || data.randomTech is null)
-            {
-                SetData(new()
+                if (NegativeTech.Children.Count > 0)
                 {
-                    parameterConditions = []
-                });
+                    Plugin.LogWarning($"{nameof(CTechRandomOverlay)} has tech in the \"negative\" list. They will be ignored");
+                }
 
-                return;
+                var ids = PositiveTech.Children.Select(node => node.Data);
+                return evolve ? ExtraFunctionality.EvolveRandomTech([.. ids]) : ExtraFunctionality.DevolveRandomTech([.. ids]);
             }
-
-            List<ParameterCondition> conditions = [];
-
-            foreach (string tech in data.randomTech)
+            set
             {
-                conditions.Add(new()
+                if (value.IsNull)
                 {
-                    techTrigger = new()
-                    {
-                        triggered = true,
-                        techID = tech
-                    }
-                });
+                    base.SyntaxTree = value;
+                    return;
+                }
+
+                if (value.Type != ExtraFunctionality.EVOLVE_RANDOM_TECH_ID
+                    && value.Type != ExtraFunctionality.DEVOLVE_RANDOM_TECH_ID)
+                {
+                    Plugin.LogWarning($"Invalid node {value}, expected null or of type {ExtraFunctionality.EVOLVE_RANDOM_TECH_ID} or {ExtraFunctionality.DEVOLVE_RANDOM_TECH_ID}");
+                    base.SyntaxTree = value;
+                    return;
+                }
+
+                var node = BlankTree;
+                var ids = ExtraFunctionality.IDList(value.Data);
+                node.Children[0].Children = [.. ids.Select(id => new EventNode("tech", id))];
+                base.SyntaxTree = node;
             }
-
-            SetData(new()
-            {
-                parameterConditions = [.. conditions]
-            });
-        }
-
-        public override void AddEventDelegates()
-        {
-            base.AddEventDelegates();
-            EventDelegate.Remove(addNonTriggered.onClick, addNonTriggered.onClick.Last());
-        }
-
-        public override void RemoveEventDelegates()
-        {
-            base.RemoveEventDelegates();
         }
     }
 }

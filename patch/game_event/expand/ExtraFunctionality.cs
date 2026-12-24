@@ -4,9 +4,10 @@ using SCPlus.patch.hierarchy;
 using SCPlus.patch.lang;
 using System;
 using SCPlus.plugin;
-using System.Collections.Generic;
 using SCPlus.patch.game_event.tech_overlay;
 using SCPlus.patch.game;
+using SCPlus.patch.game_event.expand;
+using System.Linq;
 
 namespace SCPlus.patch.game_event
 {
@@ -14,123 +15,78 @@ namespace SCPlus.patch.game_event
     {
         private static void Register()
         {
-            Transform conditionsOutcomes = null;
-            Transform conditionsOutcomesTab = null;
-            Transform advancedTabButton = null;
-            UISprite advancedTabButtonSprite = null;
-            UIPlaySound advancedTabButtonSound = null;
-            UIButton conditionsOutcomesTabButton = null;
-            Transform tabAdvancedDragPanel = null;
-
             if (!SetterHelper.EventScreenExists()
-                || !HierarchyHelper.TryFindWithLogging(SetterHelper.eventDetails, "Conditions&Outcomes", out conditionsOutcomes)
-                || !HierarchyHelper.TryFindWithLogging(SetterHelper.eventDetails, "Tab Buttons", out Transform tabButtons)
-                || !HierarchyHelper.TryFindWithLogging(tabButtons, "Tab_01_Conditions_Outcomes", out conditionsOutcomesTab)
-                || !HierarchyHelper.TryFindComponentWithLogging(conditionsOutcomesTab, out conditionsOutcomesTabButton)
-                || !HierarchyHelper.TryFindWithLogging(tabButtons, "Tab_04_Advanced", out advancedTabButton)
-                || !HierarchyHelper.TryFindWithLogging(SetterHelper.tabAdvancedScrollViews, "AdvancedDragPanel", out tabAdvancedDragPanel))
+                || !HierarchyHelper.TryFindWithLogging(SetterHelper.eventScreen.transform, "Edit_Outcome_Tab", out var addOutcomeListRoot)
+                || !addOutcomeListRoot.TryGetComponent(out ExpressionMenu menu)
+                || !HierarchyHelper.TryFindComponentWithLogging(addOutcomeListRoot, out UIStretchMultiple stretch)
+                || !HierarchyHelper.TryFindWithLogging(addOutcomeListRoot, "Table_Position", out var addOutcomeList)
+                || !addOutcomeList.TryGetComponent(out UITable table2)
+                || !HierarchyHelper.TryFindComponentWithLogging(addOutcomeList, out UIButton buttonTemplate))
             {
                 return;
             }
 
-            advancedTabButtonSprite = advancedTabButton.GetComponent<UISprite>();
-            if (advancedTabButtonSprite == null)
+            var template = buttonTemplate.gameObject;
+
+            if (!TryCreateTechRandomScreen(out mutateOverlay)
+                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "evolve_random_tech", mutateOverlay, out _))
             {
-                Plugin.LogError($"Could not create extra functionality toggle");
-                return;
+                Plugin.LogWarning("Could not create tech mutation outcome type");
+            }
+        }
+
+        private static bool TryCreateOverlayOutcomeButton(GameObject template, ExpressionMenu menu, UITable table, UIStretchMultiple stretch,
+            string label, HandleEditorOverlay overlay, out TabItem tabItem)
+        {
+            return TryCreateDelegateOutcomeButton(template, menu, table, stretch, label, handle =>
+            {
+                handle.Save();
+                handle.SyntaxTree = EventNode.Null;
+                handle.OpenEditor(overlay);
+            }, out tabItem);
+        }
+
+        private static bool TryCreateDelegateOutcomeButton(GameObject template, ExpressionMenu menu, UITable table, UIStretchMultiple stretch,
+            string label, Action<EffectHandle> @delegate, out TabItem tabItem)
+        {
+            if (!TryCreateOutcomeButton(template, menu, table, stretch, label, out tabItem)
+                || tabItem.button == null)
+            {
+                return false;
             }
 
-            advancedTabButtonSound = advancedTabButton.GetComponent<UIPlaySound>();
-            if (advancedTabButtonSound == null)
-            {
-                Plugin.LogError($"Could not create extra functionality toggle");
-                return;
-            }
+            TabItem capture = tabItem;
+            tabItem.RemoveEventDelegates();
+            tabItem.button.onClick.Add(
+                new EventDelegate(() => @delegate(capture.functionObject as EffectHandle)));
+            tabItem.gameObject.AddComponent<TabItemSupressor>();
 
-            if (advancedTabButtonSprite.atlas == null)
-            {
-                Plugin.LogError($"Could not create extra functionality toggle");
-                return;
-            }
+            return true;
+        }
 
-            GameObject modeToggle = new($"{LanguageRegister.SCPLUS_TRANSLATION_KEY}_Extra_Toggle");
-            modeToggle.SetActive(false);
-            HierarchyHelper.Parent(modeToggle.transform, SetterHelper.tabAdvancedScrollViews);
-            modeToggle.transform.localPosition = TOGGLE_BUTTON_POSITION;
+        private static bool TryCreateOutcomeButton(GameObject template, ExpressionMenu menu, UITable table, UIStretchMultiple stretch,
+            string label, out TabItem tabItem)
+        {
+            var root = table.transform;
+            var lastSprite = root.GetChild(root.childCount - 1).GetComponent<UISprite>();
 
-            // what lack of unity editor inspector does to a mf
-            UISprite backgroundSprite = NGUITools.AddSprite(modeToggle, advancedTabButtonSprite.atlas, TOGGLE_SPRITE_BACKGROUND);
-            UISprite foregroundSprite = NGUITools.AddSprite(modeToggle, advancedTabButtonSprite.atlas, TOGGLE_SPRITE_FOREGROUND);
-            UISprite onSprite = NGUITools.AddSprite(modeToggle, advancedTabButtonSprite.atlas, TOGGLE_SPRITE_ON);
-            UISprite offSprite = NGUITools.AddSprite(modeToggle, advancedTabButtonSprite.atlas, TOGGLE_SPRITE_OFF);
-            UIButtonCustom button = modeToggle.AddComponent<UIButtonCustom>();
-            TooltipObject tooltip = modeToggle.AddComponent<TooltipObject>();
-            UIToggle toggle = modeToggle.AddComponent<UIToggle>();
-            UIEventToggledObjects toggled = modeToggle.AddComponent<UIEventToggledObjects>();
-            UIPlaySound sound = modeToggle.AddComponent<UIPlaySound>();
-            BoxCollider boxCollider = modeToggle.AddComponent<BoxCollider>();
+            var instance = GameObject.Instantiate(template, root);
+            instance.name = $"Button_{root.childCount:D2}_SCPLUS_{label}";
 
-            SetDimensions(backgroundSprite, TOGGLE_SIZE);
-            backgroundSprite.depth = TOGGLE_DEPTH;
+            var text = instance.transform.Find("Text");
+            text.GetComponent<UILabel>().text = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, label);
 
-            SetDimensions(foregroundSprite, TOGGLE_SIZE);
-            foregroundSprite.depth = TOGGLE_DEPTH + 1;
+            tabItem = instance.GetComponent<TabItem>();
+            menu.items.Add(tabItem);
 
-            onSprite.transform.localPosition += TOGGLE_SPRITE_ONOFF_OFFSET;
-            onSprite.width = 20;
-            onSprite.height = 19;
-            onSprite.depth = TOGGLE_DEPTH + 2;
+            var sprite = instance.GetComponent<UISprite>();
+            sprite.topAnchor.absolute = lastSprite.topAnchor.absolute - 50;
+            sprite.bottomAnchor.absolute = lastSprite.bottomAnchor.absolute - 50;
 
-            offSprite.transform.localPosition += TOGGLE_SPRITE_ONOFF_OFFSET;
-            offSprite.width = 20;
-            offSprite.height = 6;
-            offSprite.depth = TOGGLE_DEPTH + 2;
+            Array.Resize(ref stretch.containers, stretch.containers.Length + 1);
+            stretch.containers[stretch.containers.Length - 1] = text.gameObject;
 
-            button.tweenTarget = foregroundSprite.gameObject;
-
-            tooltip.localisationTag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "GlobalToggleTooltip");
-
-#if (USE_32_COMPAT)
-            Plugin.LogWarning($"Could not create tech lock screen, because the mod is on the 32-bit compatibility patch. Switch to the 64-bit Plague Inc build and 64-bit version of the mod to use it.");
-
-            if (!TryCreateTechRandomScreen(out CTechRandomOverlay randomOverlay)
-                || !TryCreateDragPanel(randomOverlay, null, out GameObject dragPanel))
-            {
-                Plugin.LogError($"Could not create entire {nameof(UITable)} tree");
-                return;
-            }
-#else
-            if (!TryCreateTechLockScreen(out CTechLockOverlay lockOverlay)
-                || !TryCreateTechRandomScreen(out CTechRandomOverlay randomOverlay)
-                || !TryCreateDragPanel(randomOverlay, lockOverlay, out GameObject dragPanel))
-            {
-                Plugin.LogError($"Could not create entire {nameof(UITable)} tree");
-                return;
-            }
-#endif
-
-            UITable table = dragPanel.GetComponentInChildren<UITable>();
-
-            tabToggle = toggle;
-            EventDelegate.Add(conditionsOutcomesTabButton.onClick, ExitExtraFunctionalityTab);
-
-            EventDelegate.Add(toggle.onChange, () =>
-            {
-                dragPanel.SetActive(toggle.value);
-                if (toggle.value)
-                {
-                    table.Reposition();
-                }
-            });
-
-            toggled.activate = [offSprite.gameObject];
-            toggled.deactivate = [onSprite.gameObject, SetterHelper.tabAdvancedDragPanel.gameObject];
-
-            sound.audioClip = advancedTabButtonSound.audioClip;
-
-            boxCollider.size = new Vector3(TOGGLE_SIZE.x, TOGGLE_SIZE.y, 0f);
-
-            modeToggle.SetActive(true);
+            return true;
         }
 
         private static bool TryCreateTechRandomScreen(out CTechRandomOverlay overlay)
@@ -153,183 +109,76 @@ namespace SCPlus.patch.game_event
             return SetterHelper.TryCreateTechScreen(LanguageRegister.LocalizationKey.ExtraFunc, "Lock", out lockOverlay);
         }
 
-        private static bool TryCreateDragPanel(CTechRandomOverlay randomTechOverlay, CTechLockOverlay lockTechOverlay, out GameObject dragPanel)
+        private static bool TryCreateTechPadLockScreen(out CTechLockOverlay lockOverlay)
         {
-            dragPanel = GameObject.Instantiate(SetterHelper.tabAdvancedDragPanel.gameObject);
-            dragPanel.SetActive(false);
-            dragPanel.name = $"{LanguageRegister.SCPLUS_TRANSLATION_KEY}_{LanguageRegister.LocalizationKey.ExtraFunc}_DragPanel";
-            HierarchyHelper.Parent(dragPanel.transform, SetterHelper.eventDetails);
-            dragPanel.transform.localPosition = SetterHelper.tabAdvancedDragPanel.localPosition;
-            dragPanel.transform.localRotation = SetterHelper.tabAdvancedDragPanel.localRotation;
-            dragPanel.transform.localScale = SetterHelper.tabAdvancedDragPanel.localScale;
+            return SetterHelper.TryCreateTechScreen(LanguageRegister.LocalizationKey.ExtraFunc, "PadLock", out lockOverlay);
+        }
 
-            if (!HierarchyHelper.TryFindComponentWithLogging(dragPanel.transform, out UITable thisTable)
-                || !HierarchyHelper.TryFindComponentWithLogging(SetterHelper.tabAdvancedDragPanel, out UITable originalTable)
-                || !HierarchyHelper.TryFindWithLogging(originalTable.transform, "00_GENERAL_Header", out Transform headerTemplate)
-                || !HierarchyHelper.TryFindComponentWithLogging(originalTable.transform, out BoolSetterToggle boolSetter)
-                || !HierarchyHelper.TryFindComponentWithLogging(originalTable.transform, out IntSetter intSetter)
-                || !HierarchyHelper.TryFindComponentWithLogging(originalTable.transform, out StringSetter stringSetter)
-                || !HierarchyHelper.TryFindComponentWithLogging(HierarchyHelper.Root.transform, out StringListSetter stringListSetter))
+        internal static string[] IDList(string data)
+        {
+            if (data == null || data == "*") { return null; }
+            return [.. DataImporter.TechListFromString(data).Select(id => id.Trim())];
+        }
+
+        internal static string IDList(string[] data)
+        {
+            if (data == null) { return "*"; }
+            return data.Join();
+        }
+
+        private static bool TryFind(EventNode root, string id, out EventNode node)
+        {
+            var effects = root.Effects();
+            if (effects == null || effects.Children == null || effects.Children.Count == 0) { node = null; return false; }
+            node = effects.Children[0];
+
+            return node.Type == id;
+        }
+
+        private static bool TryPatch(EventNode root, ref EventOutcome outcome, EventOutcome.ELogicalOp op, string id, Func<EventNode, DiseaseEffect> ctor)
+        {
+            if (TryFind(root, id, out var node))
             {
-                return false;
-            }
-
-            foreach (Transform child in thisTable.transform)
-            {
-                GameObject.Destroy(child.gameObject);
-            }
-
-            try
-            {
-                CreateHeader(
-                    thisTable,
-                    headerTemplate,
-                    "RandomTech");
-
-                SetterHelper.CreateCustomBoolSetter(
-                    thisTable,
-                    boolSetter,
-                    LanguageRegister.LocalizationKey.ExtraFunc,
-                    "EvolveRandomTech",
-                    "evolveRandomTech",
-                    GenericRedirector);
-
-                SetterHelper.CreateButton(
-                    thisTable,
-                    stringListSetter,
-                    LanguageRegister.LocalizationKey.ExtraFunc,
-                    "RandomTech",
-                    () =>
-                    {
-                        CUIManager.instance.ShowOverlay(randomTechOverlay);
-                    });
-
-                CreateHeader(
-                    thisTable,
-                    headerTemplate,
-                    "General");
-
-#if (!USE_32_COMPAT)
-                SetterHelper.CreateButton(
-                    thisTable,
-                    stringListSetter,
-                    LanguageRegister.LocalizationKey.ExtraFunc,
-                    "LockTech",
-                    () =>
-                    {
-                        CUIManager.instance.ShowOverlay(lockTechOverlay);
-                    });
-#endif
-            }
-            catch (Exception ex)
-            {
-                ex.StackTrace.Trim(); // remove the "declared but never used" annoying warning
+                outcome = new() { logicalOp = op, diseaseEffect = ctor(node) };
                 return false;
             }
 
             return true;
         }
 
-        private static object GenericRedirector(object to)
+        private static bool TryPatch(EventOutcome outcome, ref EventNode tree, string condition, Func<EventOutcome, bool> decider, Func<EventOutcome, EventNode> ctor)
         {
-            if (to is not GameEvent @event)
+            if (!decider(outcome))
             {
-                throw new InvalidOperationException($"Invalid type {to.GetType()}, expected {nameof(GameEvent)}");
+                return true;
             }
 
-            return GetDataOrDefault(@event);
+            tree = new EventNode("conditional", condition, [new EventNode("do", "effects", [ctor(outcome)], "effects")]);
+            return false;
         }
 
-        private static void CreateHeader(UITable uiTable, Transform headerTemplate, string internalName)
+        private static bool TryPatch(EffectHandle handle, string id, HandleEditorOverlay overlay)
         {
-            Transform headerClone = Transform.Instantiate(headerTemplate);
-            headerClone.name = $"{SetterHelper.currentIndex:D4}_{internalName}";
-            HierarchyHelper.Parent(headerClone, uiTable.transform);
+            if (!handle.HasCurrent) return true;
 
-            if (!HierarchyHelper.TryFindComponentWithLogging(headerClone, out UILabel label)
-                || !HierarchyHelper.TryFindComponentWithLogging(headerClone, out UILabelAutotranslate translator))
+            if (handle.SyntaxTree.Type == id)
             {
-                Plugin.LogError($"Could not clone header {headerTemplate}");
-                GameObject.Destroy(headerClone.gameObject);
-                throw new InvalidOperationException();
+                handle.Save();
+                handle.OpenEditor(overlay);
+                return false;
             }
 
-            label.text = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, internalName);
-            translator.originalLabelText = label.text;
-            translator.UseOriginalLabel();
-
-            SetterHelper.currentIndex++;
+            return true;
         }
 
-        internal static void SetDimensions(UISprite sprite, Vector2 size)
-        {
-            sprite.width = (int)size.x;
-            sprite.height = (int)size.y;
-        }
+        internal static EventNode EvolveRandomTech(string[] data) => new(EVOLVE_RANDOM_TECH_ID, IDList(data));
+        internal static EventNode DevolveRandomTech(string[] data) => new(DEVOLVE_RANDOM_TECH_ID, IDList(data));
+        internal static readonly string EVOLVE_RANDOM_TECH_ID = "SCPLUS_evolve_random_tech";
+        internal static readonly string DEVOLVE_RANDOM_TECH_ID = "SCPLUS_devolve_random_tech";
 
-        internal static Data GetDataOrDefault(GameEvent gameEvent)
-        {
-            if (!eventData.TryGetValue(gameEvent, out Data data))
-            {
-                data = new();
-                eventData.Add(gameEvent, data);
-            }
+        private static EventNode Effects(this EventNode tree) => tree.Find("effects", false);
 
-            return data;
-        }
-
-        internal static void ExitExtraFunctionalityTab()
-        {
-            if (tabToggle == null)
-            {
-                Plugin.LogError($"{nameof(ExitExtraFunctionalityTab)} called without {tabToggle} being set");
-                return;
-            }
-
-            tabToggle.Set(false);
-        }
-
-        internal static UIToggle tabToggle = null;
-        internal static readonly Dictionary<GameEvent, Data> eventData = [];
-
-        // lol
-        private static readonly Vector3 TOGGLE_BUTTON_POSITION = new(1345f, -185f, 0f);
-        private const int TOGGLE_DEPTH = 5;
-        private static readonly Vector2 TOGGLE_SIZE = new(60, 60);
-        private static readonly Vector2 TOGGLE_POSITION = new(28, 28);
-        private static readonly Vector3 TOGGLE_SPRITE_ONOFF_OFFSET = new(
-            (TOGGLE_SIZE.x - TOGGLE_POSITION.x) * 0.5f,
-            -(TOGGLE_SIZE.y - TOGGLE_POSITION.y) * 0.5f,
-            0f);
-
-        private static readonly string TOGGLE_SPRITE_BACKGROUND = "Standard";
-        private static readonly string TOGGLE_SPRITE_FOREGROUND = "spanner";
-        private static readonly string TOGGLE_SPRITE_ON = "Plus_Symbol";
-        private static readonly string TOGGLE_SPRITE_OFF = "Minus_Symbol";
-
-        internal class Data
-        {
-            public bool evolveRandomTech = false;
-            public bool deEvolveRandomTech = false;
-            public string[] randomTech = null;
-            public string function = null;
-#if (!USE_32_COMPAT)
-            public EventLockTech[] eventLockTech = null;
-#endif
-
-            internal bool IsDefault()
-            {
-                return evolveRandomTech == false
-                    && deEvolveRandomTech == false
-                    && randomTech == null
-                    && function == null
-#if (USE_32_COMPAT)
-;
-#else
-                    && eventLockTech == null;
-#endif
-            }
-        }
+        private static CTechRandomOverlay mutateOverlay;
 
         [HarmonyPatch(typeof(CEventScreen), nameof(CEventScreen.Initialise))]
         private static class Patch
@@ -342,6 +191,61 @@ namespace SCPlus.patch.game_event
                 }
 
                 Register();
+            }
+        }
+
+        [HarmonyPatch]
+        private static class PatchMulti
+        {
+            [HarmonyPatch(typeof(EventNode))] private static class Node
+            {
+                [HarmonyPatch(nameof(EventNode.Summary)), HarmonyPrefix] private static bool Summary(EventNode __instance, ref string __result)
+                {
+                    if (__instance.Type == EVOLVE_RANDOM_TECH_ID)
+                    {
+                        var list = IDList(__instance.Data);
+                        string tag;
+
+                        if (list == null || list.Length == 0)
+                        {
+                            tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_any");
+                            __result = CLocalisationManager.GetText(tag, ignoreErrors: true);
+                            return false;
+                        }
+
+                        if (list.Length == 1)
+                        {
+                            tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_one");
+                            __result = string.Format(CLocalisationManager.GetText(tag, ignoreErrors: true), list[0]);
+                            return false;
+                        }
+
+                        tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_multiple");
+                        __result = CLocalisationManager.GetText(tag, ignoreErrors: true);
+                        return false;
+                    }
+
+                    return true;
+                }
+            }
+
+            [HarmonyPatch(typeof(EffectHandle))] private static class Handle
+            {
+                [HarmonyPatch(nameof(EffectHandle.ClickedEditCurrent)), HarmonyPrefix] private static bool EditCurrent(EffectHandle __instance)
+                    => TryPatch(__instance, EVOLVE_RANDOM_TECH_ID, mutateOverlay);
+            }
+
+            [HarmonyPatch(typeof(AlwaysBlock))] private static class Always
+            {
+                [HarmonyPatch(nameof(AlwaysBlock.XMLFromTree)), HarmonyPrefix] private static bool AlwaysXML(EventNode tree, ref EventOutcome __result)
+                    => TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, EVOLVE_RANDOM_TECH_ID,
+                        node => new() { evolveRandomTech = true, randomTech = IDList(node.Data) })
+                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, DEVOLVE_RANDOM_TECH_ID,
+                        node => new() { deEvolveRandomTech = true, randomTech = IDList(node.Data) });
+
+                [HarmonyPatch(nameof(AlwaysBlock.TreeFromXML)), HarmonyPrefix] private static bool AlwaysTree(EventOutcome outcome, ref EventNode __result)
+                    => TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.evolveRandomTech, o => EvolveRandomTech(o.diseaseEffect.randomTech))
+                    && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.deEvolveRandomTech, o => EvolveRandomTech(o.diseaseEffect.randomTech));
             }
         }
     }
