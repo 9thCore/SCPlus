@@ -40,8 +40,16 @@ namespace SCPlus.patch.tech.expand
                     "EventLocked",
                     "eventLocked",
                     $"40D_{LanguageRegister.SCPLUS_TRANSLATION_KEY}_EventLocked",
-                    advancedSettingsHeaderToggle);  
-#endif              
+                    advancedSettingsHeaderToggle);
+
+                CreateBoolSetter(
+                    bottomTableComponent,
+                    boolToIntSetter,
+                    "PadLocked",
+                    "padlocked",
+                    $"40E_{LanguageRegister.SCPLUS_TRANSLATION_KEY}_PadLocked",
+                    advancedSettingsHeaderToggle);
+#endif
 
                 if (Config.replaceTraitRequirement.Value)
                 {
