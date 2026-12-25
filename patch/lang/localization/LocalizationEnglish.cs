@@ -469,8 +469,8 @@ namespace SCPlus.patch.lang.localization
                 LANGUAGE,
                 LanguageRegister.LocalizationKey.TechExtraFunc,
                 "EventLocked",
-                $"{LanguageRegister.SCPLUS_PREFIX} Event Lock",
-                $"Determines whether a trait is event locked on start.\nWill not be visible or evolvable until unlocked through an event.{(Config.expandEventFunctionality.Value ? "\nCheck expanded event functionality for more information." : "\nEnable expanded event functionality for the ability to do that through the UI.")}");
+                $"{LanguageRegister.SCPLUS_PREFIX} Event Hidden",
+                $"Determines whether a trait is event hidden on start.\nWill not be visible or evolvable until shown through an event.{(Config.expandEventFunctionality.Value ? "\nCheck expanded event functionality for more information." : "\nEnable expanded event functionality for the ability to do that through the UI.")}");
 
             LanguageRegister.RegisterSetter(
                 LANGUAGE,
