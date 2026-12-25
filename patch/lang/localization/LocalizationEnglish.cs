@@ -292,32 +292,32 @@ namespace SCPlus.patch.lang.localization
             LanguageRegister.RegisterLine(
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Mutate random technology");
+                $"{LanguageRegister.SCPLUS_PREFIX} Mutate Random Technology");
 
             LanguageRegister.RegisterLine(
                 LANGUAGE,
-                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_any"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Mutate random technology (any)");
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_null"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Mutate Random Technology (Any)");
 
             LanguageRegister.RegisterLine(
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_one"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Mutate technology ({{0}})");
+                $"{LanguageRegister.SCPLUS_PREFIX} Mutate Technology ({{0}})");
 
             LanguageRegister.RegisterLine(
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_multiple"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Mutate random technology (multiple)");
+                $"{LanguageRegister.SCPLUS_PREFIX} Mutate Random Technology (Multiple)");
 
             LanguageRegister.RegisterLine(
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "devolve_random_tech"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Devolve random technology");
+                $"{LanguageRegister.SCPLUS_PREFIX} Devolve Random Technology");
 
             LanguageRegister.RegisterLine(
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "devolve_random_tech_summary"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Devolve random technology (any)");
+                $"{LanguageRegister.SCPLUS_PREFIX} Devolve Random Technology (Any)");
 
             LanguageRegister.RegisterTechScreen(
                 LANGUAGE,
