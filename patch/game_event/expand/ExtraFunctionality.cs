@@ -1,13 +1,16 @@
-﻿using UnityEngine;
-using HarmonyLib;
-using SCPlus.patch.hierarchy;
-using SCPlus.patch.lang;
-using System;
-using SCPlus.plugin;
-using SCPlus.patch.game_event.tech_overlay;
+﻿using HarmonyLib;
 using SCPlus.patch.game;
 using SCPlus.patch.game_event.expand;
+using SCPlus.patch.game_event.expand.tech_overlay;
+using SCPlus.patch.game_event.tech_overlay;
+using SCPlus.patch.hierarchy;
+using SCPlus.patch.lang;
+using SCPlus.plugin;
+using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 namespace SCPlus.patch.game_event
 {
@@ -43,6 +46,12 @@ namespace SCPlus.patch.game_event
                 }, out _))
             {
                 Plugin.LogWarning("Could not create tech devolve outcome type");
+            }
+
+            if (!TryCreateTechLockScreen("Hide", out hideOverlay)
+                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "hide_tech", hideOverlay, out _))
+            {
+                Plugin.LogWarning("Could not create tech hiding outcome type");
             }
         }
 
@@ -117,14 +126,9 @@ namespace SCPlus.patch.game_event
             return true;
         }
 
-        private static bool TryCreateTechLockScreen(out CTechLockOverlay lockOverlay)
+        private static bool TryCreateTechLockScreen(string id, out CTechLockOverlay lockOverlay)
         {
-            return SetterHelper.TryCreateTechScreen(LanguageRegister.LocalizationKey.ExtraFunc, "Lock", out lockOverlay);
-        }
-
-        private static bool TryCreateTechPadLockScreen(out CTechLockOverlay lockOverlay)
-        {
-            return SetterHelper.TryCreateTechScreen(LanguageRegister.LocalizationKey.ExtraFunc, "PadLock", out lockOverlay);
+            return SetterHelper.TryCreateTechScreen(LanguageRegister.LocalizationKey.ExtraFunc, id, out lockOverlay);
         }
 
         internal static string[] IDList(string data)
@@ -133,11 +137,17 @@ namespace SCPlus.patch.game_event
             return [.. DataImporter.TechListFromString(data).Select(id => id.Trim())];
         }
 
-        internal static string IDList(string[] data)
+        internal static string IDList(IEnumerable<string> data)
         {
             if (data == null) { return "*"; }
             return data.Join();
         }
+
+        internal static string AsNegativeID(string id) => $"{NEGATIVE_TECH_PREFIX}{id}";
+        internal static bool IsNegativeID(string id) => id[0] == NEGATIVE_TECH_PREFIX;
+        internal static string ExtractID(string id) => id.TrimStart(NEGATIVE_TECH_PREFIX);
+        internal static EventLockTech AsEventLock(string id) => new() { id = ExtractID(id), locked = !IsNegativeID(id) };
+        internal static string FromEventLock(EventLockTech lockTech) => lockTech.locked ? lockTech.id : AsNegativeID(lockTech.id);
 
         private static bool TryFind(EventNode root, string id, out EventNode node)
         {
@@ -197,14 +207,54 @@ namespace SCPlus.patch.game_event
             return true;
         }
 
-        internal static EventNode EvolveRandomTech(string[] data) => new(EVOLVE_RANDOM_TECH_ID, IDList(data));
+        private static bool TryPatchSummaryList(EventNode node, string id, string prefix, ref string result)
+        {
+            if (node.Type != id) return true;
+
+            var list = IDList(node.Data);
+            string tag;
+
+            if (list == null || list.Length == 0)
+            {
+                tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_null");
+                result = CLocalisationManager.GetText(tag, ignoreErrors: true);
+                return false;
+            }
+
+            if (list.Length == 1)
+            {
+                tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_one");
+                result = string.Format(CLocalisationManager.GetText(tag, ignoreErrors: true), list[0]);
+                return false;
+            }
+
+            tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_multiple");
+            result = CLocalisationManager.GetText(tag, ignoreErrors: true);
+            return false;
+        }
+
+        private static bool TryPatchSummarySimple(EventNode node, string id, string prefix, ref string result)
+        {
+            if (node.Type != id) return true;
+
+            string tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary");
+            result = CLocalisationManager.GetText(tag, ignoreErrors: true);
+            return false;
+        }
+
+        internal static EventNode EvolveRandomTech(IEnumerable<string> data) => new(EVOLVE_RANDOM_TECH_ID, IDList(data));
         internal static EventNode DevolveRandomTech() => new(DEVOLVE_RANDOM_TECH_ID);
+        internal static EventNode HideTech(IEnumerable<string> data) => new(HIDE_TECH_ID, IDList(data));
+
         internal static readonly string EVOLVE_RANDOM_TECH_ID = "SCPLUS_evolve_random_tech";
         internal static readonly string DEVOLVE_RANDOM_TECH_ID = "SCPLUS_devolve_random_tech";
+        internal static readonly string HIDE_TECH_ID = "SCPLUS_hide_tech";
+        internal const char NEGATIVE_TECH_PREFIX = '!';
 
         private static EventNode Effects(this EventNode tree) => tree.Find("effects", false);
 
         private static CTechRandomOverlay mutateOverlay;
+        private static CTechLockOverlay hideOverlay;
 
         [HarmonyPatch(typeof(CEventScreen), nameof(CEventScreen.Initialise))]
         private static class Patch
@@ -226,39 +276,9 @@ namespace SCPlus.patch.game_event
             [HarmonyPatch(typeof(EventNode))] private static class Node
             {
                 [HarmonyPatch(nameof(EventNode.Summary)), HarmonyPrefix] private static bool Summary(EventNode __instance, ref string __result)
-                {
-                    if (__instance.Type == EVOLVE_RANDOM_TECH_ID)
-                    {
-                        var list = IDList(__instance.Data);
-                        string tag;
-
-                        if (list == null || list.Length == 0)
-                        {
-                            tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_any");
-                            __result = CLocalisationManager.GetText(tag, ignoreErrors: true);
-                            return false;
-                        }
-
-                        if (list.Length == 1)
-                        {
-                            tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_one");
-                            __result = string.Format(CLocalisationManager.GetText(tag, ignoreErrors: true), list[0]);
-                            return false;
-                        }
-
-                        tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_random_tech_summary_multiple");
-                        __result = CLocalisationManager.GetText(tag, ignoreErrors: true);
-                        return false;
-                    }
-                    else if (__instance.Type == DEVOLVE_RANDOM_TECH_ID)
-                    {
-                        string tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "devolve_random_tech_summary");
-                        __result = CLocalisationManager.GetText(tag, ignoreErrors: true);
-                        return false;
-                    }
-
-                    return true;
-                }
+                    => TryPatchSummaryList(__instance, EVOLVE_RANDOM_TECH_ID, "evolve_random_tech", ref __result)
+                    && TryPatchSummarySimple(__instance, DEVOLVE_RANDOM_TECH_ID, "devolve_random_tech", ref __result)
+                    && TryPatchSummaryList(__instance, HIDE_TECH_ID, "hide_tech", ref __result);
 
                 [HarmonyPatch(nameof(EventNode.IsNull), MethodType.Getter), HarmonyPrefix] private static bool IsNull(EventNode __instance, ref bool __result)
                 {
@@ -276,7 +296,8 @@ namespace SCPlus.patch.game_event
             {
                 [HarmonyPatch(nameof(EffectHandle.ClickedEditCurrent)), HarmonyPrefix] private static bool EditCurrent(EffectHandle __instance)
                     => TryPatch(__instance, EVOLVE_RANDOM_TECH_ID, mutateOverlay)
-                    && TryPatch(__instance, DEVOLVE_RANDOM_TECH_ID);
+                    && TryPatch(__instance, DEVOLVE_RANDOM_TECH_ID)
+                    && TryPatch(__instance, HIDE_TECH_ID, hideOverlay);
             }
 
             [HarmonyPatch(typeof(AlwaysBlock))] private static class Always
@@ -284,11 +305,15 @@ namespace SCPlus.patch.game_event
                 [HarmonyPatch(nameof(AlwaysBlock.XMLFromTree)), HarmonyPrefix] private static bool AlwaysXML(EventNode tree, ref EventOutcome __result)
                     => TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, EVOLVE_RANDOM_TECH_ID,
                         node => new() { evolveRandomTech = true, randomTech = IDList(node.Data) })
-                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, DEVOLVE_RANDOM_TECH_ID, node => new() { deEvolveRandomTech = true });
+                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, DEVOLVE_RANDOM_TECH_ID, node => new() { deEvolveRandomTech = true })
+                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, HIDE_TECH_ID,
+                        node => new() { eventLockTech = [.. IDList(node.Data).Select(AsEventLock)] });
 
                 [HarmonyPatch(nameof(AlwaysBlock.TreeFromXML)), HarmonyPrefix] private static bool AlwaysTree(EventOutcome outcome, ref EventNode __result)
                     => TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.evolveRandomTech, o => EvolveRandomTech(o.diseaseEffect.randomTech))
-                    && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.deEvolveRandomTech, o => DevolveRandomTech());
+                    && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.deEvolveRandomTech, o => DevolveRandomTech())
+                    && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.eventLockTech.Length > 0,
+                        o => HideTech(o.diseaseEffect.eventLockTech.Select(FromEventLock)));
             }
         }
     }

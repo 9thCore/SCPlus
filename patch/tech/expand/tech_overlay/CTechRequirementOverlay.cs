@@ -1,14 +1,23 @@
 ﻿using SCPlus.patch.game_event;
 using System.Collections.Generic;
-using static SCPlus.patch.variable.VariableBuilder;
+using System.Linq;
 
 namespace SCPlus.patch.tech.expand.tech_overlay
 {
     internal class CTechRequirementOverlay : CTechSelectionOverlay
     {
+        public override EventNode SyntaxTree
+        {
+            get => BlankTree;
+            set { }
+        }
+
+        protected override EventNode Construct(IEnumerable<string> positive, IEnumerable<string> negative)
+            => throw new System.NotImplementedException();
+
         public override void ClickedApply()
         {
-            base.ClickedApply();
+            CUIManager.instance.HideOverlay(this);
 
             if (!Valid())
             {
@@ -22,10 +31,12 @@ namespace SCPlus.patch.tech.expand.tech_overlay
                 return;
             }
 
-            EventNode techAnd = SyntaxTree.Children[0];
-            EventNode techOr = SyntaxTree.Children[1];
+            SaveData(PositiveTech, NegativeTech, tech);
+        }
 
-            SaveData(techAnd, techOr, tech);
+        public override void ClickedClose()
+        {
+            CUIManager.instance.HideOverlay(this);
         }
 
         public override void Enter()
@@ -75,61 +86,28 @@ namespace SCPlus.patch.tech.expand.tech_overlay
 
         internal void SaveTech(EventNode techAnd, EventNode techOr, out List<string> techAndList, out string techAndString, out List<string> techOrList, out string techOrString)
         {
-            techAndList = [];
-            techOrList = [];
-
-            foreach (EventNode node in techAnd.Children)
-            {
-                techAndList.Add(node.Data);
-            }
-
-            foreach (EventNode node in techOr.Children)
-            {
-                techOrList.Add(node.Data);
-            }
+            techAndList = [.. techAnd.Children.Select(node => node.Data)];
+            techOrList = [.. techOr.Children.Select(node => node.Data)];
 
             techAndString = screen.RequiredTechArrayToString(techAndList);
             techOrString = screen.RequiredTechArrayToString(techOrList);
         }
 
-        internal ParameterCondition CollectConditions(List<string> techAnd, List<string> techOr)
+        internal ParameterCondition CollectConditions(IEnumerable<string> techAnd, IEnumerable<string> techOr)
         {
             List<ParameterCondition> conditionList = [];
 
             if (techAnd != null)
             {
-                foreach (string id in techAnd)
-                {
-                    conditionList.Add(new()
-                    {
-                        techTrigger = new()
-                        {
-                            triggered = true,
-                            techID = id
-                        }
-                    });
-                }
+                conditionList.AddRange(techAnd.Select(id => new ParameterCondition() { techTrigger = new() { triggered = true, techID = id } }));
             }
 
             if (techOr != null)
             {
-                foreach (string id in techOr)
-                {
-                    conditionList.Add(new()
-                    {
-                        techTrigger = new()
-                        {
-                            triggered = false,
-                            techID = id
-                        }
-                    });
-                }
+                conditionList.AddRange(techOr.Select(id => new ParameterCondition() { techTrigger = new() { triggered = false, techID = id } }));
             }
 
-            return new()
-            {
-                parameterConditions = [.. conditionList]
-            };
+            return new() { parameterConditions = [.. conditionList] };
         }
 
         protected bool Valid()

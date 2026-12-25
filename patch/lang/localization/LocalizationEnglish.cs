@@ -331,6 +331,44 @@ namespace SCPlus.patch.lang.localization
                     help = "Possible trait that will be mutated."
                 });
 
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "hide_tech"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Hide Technology");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "hide_tech_summary_null"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Hide Technology (none)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "hide_tech_summary_one"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Hide Technology ({{0}})");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "hide_tech_summary_multiple"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Hide Technology (Multiple)");
+
+            LanguageRegister.RegisterTechScreen(
+                LANGUAGE,
+                LanguageRegister.LocalizationKey.ExtraFunc,
+                "Hide",
+                "Trait \"Event Hide\" Settings",
+                new()
+                {
+                    title = "Hide Traits",
+                    instruction = "The following traits will be \"event hidden\" when this event fires.",
+                    help = "Existing trait(s) that will be \"event hidden\"."
+                },
+                new()
+                {
+                    title = "Show Traits",
+                    instruction = "The following traits will be \"event unhidden\" when this event fires.",
+                    help = "Existing trait(s) that will be \"event unhidden\"."
+                });
+
             //LanguageRegister.RegisterLine(
             //    LANGUAGE,
             //    LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "GlobalToggleTooltip"),
@@ -360,24 +398,6 @@ namespace SCPlus.patch.lang.localization
             //    LANGUAGE,
             //    LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "LockTech_Button"),
             //    "Configure");
-
-            //LanguageRegister.RegisterTechScreen(
-            //    LANGUAGE,
-            //    LanguageRegister.LocalizationKey.ExtraFunc,
-            //    "Lock",
-            //    "Trait Event-Lock Settings",
-            //    new()
-            //    {
-            //        title = "Trait Lock",
-            //        instruction = "The following traits will be event-locked when this event fires.",
-            //        help = "Existing trait(s) that will be locked."
-            //    },
-            //    new()
-            //    {
-            //        title = "Trait Unlock",
-            //        instruction = "The following traits will be event-unlocked when this event fires.",
-            //        help = "Existing trait(s) that will be unlocked."
-            //    });
 
             //LanguageRegister.RegisterTechScreen(
             //    LANGUAGE,

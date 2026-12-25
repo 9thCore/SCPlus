@@ -5,16 +5,39 @@ using System.Linq;
 
 namespace SCPlus.patch.game_event
 {
-    internal class CTechSelectionOverlay : CTechTriggerOverlay
+    internal abstract class CTechSelectionOverlay : CTechTriggerOverlay
     {
-        public override EventNode SyntaxTree
-        {
-            get => base.SyntaxTree;
-            set => base.SyntaxTree = value.IsNull ? BlankTree : value;
-        }
-
         public string tooltipPositiveText = "";
         public string tooltipNegativeText = "";
+
+        public override EventNode SyntaxTree
+        {
+            get
+            {
+                List<string> result = [];
+
+                var positive = PositiveTech.Children.Select(tech => tech.Data);
+                var negative = NegativeTech.Children.Select(tech => tech.Data);
+
+                return Construct(positive, negative);
+            }
+            set
+            {
+                if (value.IsNull)
+                {
+                    base.SyntaxTree = BlankTree;
+                    return;
+                }
+
+                var node = BlankTree;
+                var ids = ExtraFunctionality.IDList(value.Data);
+                var positiveIDs = ids.Where(id => !ExtraFunctionality.IsNegativeID(id));
+                var negativeIDs = ids.Where(ExtraFunctionality.IsNegativeID);
+                node.Children[0].Children = [.. positiveIDs.Select(AsEventNode)];
+                node.Children[1].Children = [.. negativeIDs.Select(ExtraFunctionality.ExtractID).Select(AsEventNode)];
+                base.SyntaxTree = node;
+            }
+        }
 
         public override void NewTrigger(bool isTriggered, UITable table, ParameterCondition root, List<TriggerList> list)
         {
@@ -44,8 +67,16 @@ namespace SCPlus.patch.game_event
             EditDescription(component, isTriggered);
         }
 
+        protected abstract EventNode Construct(IEnumerable<string> positive, IEnumerable<string> negative);
+
+        protected EventNode BaseSyntaxTree
+        {
+            get => base.SyntaxTree;
+            set => base.SyntaxTree = value;
+        }
         protected EventNode PositiveTech => base.SyntaxTree.Children[0];
         protected EventNode NegativeTech => base.SyntaxTree.Children[1];
+        protected static EventNode AsEventNode(string id) => new("tech", id);
 
         private void EditDescription(TriggerList component, bool isPositive)
         {
