@@ -8,7 +8,7 @@ namespace SCPlus.patcher.impl
         protected override string TypeName => nameof(Technology);
 
         protected override IEnumerable<FieldPatchDefinition> FieldPatches => [
-            new FieldExistencePatchDefinition("padlocked", FieldAttributes.Public, Module.TypeSystem.Boolean.Resolve())
+            new FieldExistencePatchDefinition("padlocked", FieldAttributes.Public, Module.TypeSystem.Boolean)
             ];
     }
 }

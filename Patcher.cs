@@ -15,6 +15,7 @@ namespace SCPlus
             Module = module;
 
             new TechnologyPatchDefinition().Apply(module);
+            new DiseaseEffectPatchDefinition().Apply(module);
         }
 
         public static void Finish()

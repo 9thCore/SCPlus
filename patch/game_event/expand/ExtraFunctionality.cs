@@ -7,9 +7,9 @@ using SCPlus.patch.hierarchy;
 using SCPlus.patch.lang;
 using SCPlus.plugin;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 
 namespace SCPlus.patch.game_event
@@ -48,10 +48,16 @@ namespace SCPlus.patch.game_event
                 Plugin.LogWarning("Could not create tech devolve outcome type");
             }
 
-            if (!TryCreateTechLockScreen("Hide", out hideOverlay)
+            if (!TryCreateTechLockScreen("Hide", HideTech, out hideOverlay)
                 || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "hide_tech", hideOverlay, out _))
             {
                 Plugin.LogWarning("Could not create tech hiding outcome type");
+            }
+
+            if (!TryCreateTechLockScreen("Lock", LockTech, out lockOverlay)
+                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "lock_tech", lockOverlay, out _))
+            {
+                Plugin.LogWarning("Could not create tech locking outcome type");
             }
         }
 
@@ -126,9 +132,15 @@ namespace SCPlus.patch.game_event
             return true;
         }
 
-        private static bool TryCreateTechLockScreen(string id, out CTechLockOverlay lockOverlay)
+        private static bool TryCreateTechLockScreen(string id, Func<IEnumerable<string>, EventNode> ctor, out CTechLockOverlay lockOverlay)
         {
-            return SetterHelper.TryCreateTechScreen(LanguageRegister.LocalizationKey.ExtraFunc, id, out lockOverlay);
+            if (!SetterHelper.TryCreateTechScreen(LanguageRegister.LocalizationKey.ExtraFunc, id, out lockOverlay))
+            {
+                return false;
+            }
+
+            lockOverlay.Constructor = ctor;
+            return true;
         }
 
         internal static string[] IDList(string data)
@@ -245,16 +257,40 @@ namespace SCPlus.patch.game_event
         internal static EventNode EvolveRandomTech(IEnumerable<string> data) => new(EVOLVE_RANDOM_TECH_ID, IDList(data));
         internal static EventNode DevolveRandomTech() => new(DEVOLVE_RANDOM_TECH_ID);
         internal static EventNode HideTech(IEnumerable<string> data) => new(HIDE_TECH_ID, IDList(data));
+        internal static EventNode LockTech(IEnumerable<string> data) => new(LOCK_TECH_ID, IDList(data));
 
         internal static readonly string EVOLVE_RANDOM_TECH_ID = "SCPLUS_evolve_random_tech";
         internal static readonly string DEVOLVE_RANDOM_TECH_ID = "SCPLUS_devolve_random_tech";
         internal static readonly string HIDE_TECH_ID = "SCPLUS_hide_tech";
+        internal static readonly string LOCK_TECH_ID = "SCPLUS_lock_tech";
         internal const char NEGATIVE_TECH_PREFIX = '!';
 
         private static EventNode Effects(this EventNode tree) => tree.Find("effects", false);
 
         private static CTechRandomOverlay mutateOverlay;
         private static CTechLockOverlay hideOverlay;
+        private static CTechLockOverlay lockOverlay;
+
+        private static T With<T, F>(this T instance, IAccess<F> access, F value)
+        {
+            access.Set(instance, value);
+            return instance;
+        }
+
+        private static F Get<T, F>(this T instance, IAccess<F> access) => access.Get(instance);
+
+        private static readonly FieldAccess<EventLockTech[]> padlock = new(AccessTools.Field(typeof(DiseaseEffect), "padlockTech"));
+
+        private interface IAccess<T>
+        {
+            public T Get(object instance);
+            public void Set(object instance, object value);
+        }
+        private record FieldAccess<T>(FieldInfo Field) : IAccess<T>
+        {
+            T IAccess<T>.Get(object instance) => (T) Field.GetValue(instance);
+            void IAccess<T>.Set(object instance, object value) => Field.SetValue(instance, value);
+        }
 
         [HarmonyPatch(typeof(CEventScreen), nameof(CEventScreen.Initialise))]
         private static class Patch
@@ -278,7 +314,8 @@ namespace SCPlus.patch.game_event
                 [HarmonyPatch(nameof(EventNode.Summary)), HarmonyPrefix] private static bool Summary(EventNode __instance, ref string __result)
                     => TryPatchSummaryList(__instance, EVOLVE_RANDOM_TECH_ID, "evolve_random_tech", ref __result)
                     && TryPatchSummarySimple(__instance, DEVOLVE_RANDOM_TECH_ID, "devolve_random_tech", ref __result)
-                    && TryPatchSummaryList(__instance, HIDE_TECH_ID, "hide_tech", ref __result);
+                    && TryPatchSummaryList(__instance, HIDE_TECH_ID, "hide_tech", ref __result)
+                    && TryPatchSummaryList(__instance, LOCK_TECH_ID, "lock_tech", ref __result);
 
                 [HarmonyPatch(nameof(EventNode.IsNull), MethodType.Getter), HarmonyPrefix] private static bool IsNull(EventNode __instance, ref bool __result)
                 {
@@ -297,7 +334,8 @@ namespace SCPlus.patch.game_event
                 [HarmonyPatch(nameof(EffectHandle.ClickedEditCurrent)), HarmonyPrefix] private static bool EditCurrent(EffectHandle __instance)
                     => TryPatch(__instance, EVOLVE_RANDOM_TECH_ID, mutateOverlay)
                     && TryPatch(__instance, DEVOLVE_RANDOM_TECH_ID)
-                    && TryPatch(__instance, HIDE_TECH_ID, hideOverlay);
+                    && TryPatch(__instance, HIDE_TECH_ID, hideOverlay)
+                    && TryPatch(__instance, LOCK_TECH_ID, lockOverlay);
             }
 
             [HarmonyPatch(typeof(AlwaysBlock))] private static class Always
@@ -307,13 +345,17 @@ namespace SCPlus.patch.game_event
                         node => new() { evolveRandomTech = true, randomTech = IDList(node.Data) })
                     && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, DEVOLVE_RANDOM_TECH_ID, node => new() { deEvolveRandomTech = true })
                     && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, HIDE_TECH_ID,
-                        node => new() { eventLockTech = [.. IDList(node.Data).Select(AsEventLock)] });
+                        node => new() { eventLockTech = [.. IDList(node.Data).Select(AsEventLock)] })
+                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, LOCK_TECH_ID,
+                        node => new DiseaseEffect().With(padlock, [.. IDList(node.Data).Select(AsEventLock)]));
 
                 [HarmonyPatch(nameof(AlwaysBlock.TreeFromXML)), HarmonyPrefix] private static bool AlwaysTree(EventOutcome outcome, ref EventNode __result)
-                    => TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.evolveRandomTech, o => EvolveRandomTech(o.diseaseEffect.randomTech))
-                    && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.deEvolveRandomTech, o => DevolveRandomTech())
-                    && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect.eventLockTech.Length > 0,
-                        o => HideTech(o.diseaseEffect.eventLockTech.Select(FromEventLock)));
+                => TryPatch(outcome, ref __result, "always", o => o.diseaseEffect?.evolveRandomTech ?? false, o => EvolveRandomTech(o.diseaseEffect.randomTech))
+                && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect?.deEvolveRandomTech ?? false, o => DevolveRandomTech())
+                && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect?.eventLockTech?.Length > 0,
+                    o => HideTech(o.diseaseEffect.eventLockTech.Select(FromEventLock)))
+                && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect?.Get(padlock)?.Length > 0,
+                    o => LockTech(o.diseaseEffect.Get(padlock).Select(FromEventLock)));
             }
         }
     }

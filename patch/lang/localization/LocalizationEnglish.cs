@@ -339,7 +339,7 @@ namespace SCPlus.patch.lang.localization
             LanguageRegister.RegisterLine(
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "hide_tech_summary_null"),
-                $"{LanguageRegister.SCPLUS_PREFIX} Hide Technology (none)");
+                $"{LanguageRegister.SCPLUS_PREFIX} Hide Technology (None)");
 
             LanguageRegister.RegisterLine(
                 LANGUAGE,
@@ -369,90 +369,43 @@ namespace SCPlus.patch.lang.localization
                     help = "Existing trait(s) that will be \"event unhidden\"."
                 });
 
-            //LanguageRegister.RegisterLine(
-            //    LANGUAGE,
-            //    LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "GlobalToggleTooltip"),
-            //    $"{LanguageRegister.SCPLUS_PREFIX} Show extra functionality available for events.");
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "lock_tech"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Lock Technology");
 
-            //LanguageRegister.RegisterLine(
-            //    LANGUAGE,
-            //    LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "General"),
-            //    "General Event Settings");
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "lock_tech_summary_null"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Lock Technology (None)");
 
-            // LockTech
-            //LanguageRegister.RegisterSetter(
-            //    LANGUAGE,
-            //    LanguageRegister.LocalizationKey.ExtraFunc,
-            //    "LockTech",
-            //    "Trait Lock & Unlock",
-            //    "Traits that will be event-locked/unlocked when this event fires.");
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "lock_tech_summary_one"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Lock Technology ({{0}})");
 
-            //LanguageRegister.RegisterSetter(
-            //    LANGUAGE,
-            //    LanguageRegister.LocalizationKey.ExtraFunc,
-            //    "PadLockTech",
-            //    "Pad Lock & Unlock",
-            //    "Traits that will be pad-locked/unlocked when this event fires.");
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "lock_tech_summary_multiple"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Lock Technology (Multiple)");
 
-            //LanguageRegister.RegisterLine(
-            //    LANGUAGE,
-            //    LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "LockTech_Button"),
-            //    "Configure");
-
-            //LanguageRegister.RegisterTechScreen(
-            //    LANGUAGE,
-            //    LanguageRegister.LocalizationKey.ExtraFunc,
-            //    "PadLock",
-            //    "Trait Pad-Lock Settings",
-            //    new()
-            //    {
-            //        title = "Trait Lock",
-            //        instruction = "The following traits will be pad-locked when this event fires.",
-            //        help = "Existing trait(s) that will be locked."
-            //    },
-            //    new()
-            //    {
-            //        title = "Trait Unlock",
-            //        instruction = "The following traits will be pad-unlocked when this event fires.",
-            //        help = "Existing trait(s) that will be unlocked."
-            //    });
-
-            //// RandomTech
-            //LanguageRegister.RegisterLine(
-            //    LANGUAGE,
-            //    LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "RandomTech"),
-            //    "Forced Mutation");
-
-            //LanguageRegister.RegisterSetter(
-            //    LANGUAGE,
-            //    LanguageRegister.LocalizationKey.ExtraFunc,
-            //    "EvolveRandomTech",
-            //    "Enable",
-            //    "Whether one of the traits selected will be forcibly mutated.\nNote that it will pick one out of the traits that can mutate when the event fires (or none, if none can).");
-
-            //LanguageRegister.RegisterSetter(
-            //    LANGUAGE,
-            //    LanguageRegister.LocalizationKey.ExtraFunc,
-            //    "RandomTech",
-            //    "Random Trait List",
-            //    "List of possible traits that will be evolved when this event fires.");
-
-            //LanguageRegister.RegisterLine(
-            //    LANGUAGE,
-            //    LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "RandomTech_Button"),
-            //    "Configure");
-
-            //LanguageRegister.RegisterTechScreen(
-            //    LANGUAGE,
-            //    LanguageRegister.LocalizationKey.ExtraFunc,
-            //    "Random",
-            //    "Random Trait List",
-            //    new()
-            //    {
-            //        title = "Trait List",
-            //        instruction = "One of the following traits will be evolved when this event fires, if it can.",
-            //        help = "Possible trait that will be evolved."
-            //    });
+            LanguageRegister.RegisterTechScreen(
+                LANGUAGE,
+                LanguageRegister.LocalizationKey.ExtraFunc,
+                "Lock",
+                "Trait \"Event Lock\" Settings",
+                new()
+                {
+                    title = "Lock Traits",
+                    instruction = "The following traits will be locked when this event fires.",
+                    help = "Existing trait(s) that will be locked."
+                },
+                new()
+                {
+                    title = "Unlock Traits",
+                    instruction = "The following traits will be unlocked when this event fires.",
+                    help = "Existing trait(s) that will be unlocked."
+                });
         }
 
         internal static void PerCountryTranslations()
@@ -476,8 +429,8 @@ namespace SCPlus.patch.lang.localization
                 LANGUAGE,
                 LanguageRegister.LocalizationKey.TechExtraFunc,
                 "Padlocked",
-                $"{LanguageRegister.SCPLUS_PREFIX} Padlock",
-                $"Determines whether the trait is padlocked on start.\nWill be visible, but not evolvable as it will show up as \"Locked\", until unlocked through an event.{(Config.expandEventFunctionality.Value ? "\nCheck expanded event functionality for more information." : "\nEnable expanded event functionality for the ability to do that through the UI.")}");
+                $"{LanguageRegister.SCPLUS_PREFIX} Lock",
+                $"Determines whether the trait is locked on start.\nWill be visible, but not evolvable as it will show up as \"Locked\", until unlocked through an event.{(Config.expandEventFunctionality.Value ? "\nCheck expanded event functionality for more information." : "\nEnable expanded event functionality for the ability to do that through the UI.")}");
 
             if (Config.replaceTraitRequirement.Value)
             {
