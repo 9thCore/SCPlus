@@ -14,37 +14,40 @@ namespace SCPlus.patch.game_event
             [HarmonyPrefix]
             private static void LoadPatch(GameEvent event_)
             {
-//                if (!Config.expandEventFunctionality.Value)
-//                {
-//                    return;
-//                }
+                if (event_.eventOutcomes.Length == 0)
+                {
+                    return;
+                }
 
-//                if (event_.eventOutcomes.Length == 0)
-//                {
-//                    return;
-//                }
+                EventOutcome last = event_.eventOutcomes.Last();
+                DiseaseEffect effect = last.diseaseEffect;
 
-//                EventOutcome last = event_.eventOutcomes.Last();
-//                DiseaseEffect effect = last.diseaseEffect;
+                if (effect == null || !effect.evolveRandomTech
+                    || effect.eventLockTech == null || effect.eventLockTech.Length == 0)
+                {
+                    return;
+                }
 
-//                if (effect == null)
-//                {
-//                    return;
-//                }
+                // Backwards compatibility: split into two outcomes (evolveRandomTech + eventLockTech)
+                // if coming from an earlier version of the mod, and it includes both effects
 
-//                Data data = GetDataOrDefault(event_);
+                Plugin.LogInfo($"[BACKWARDS COMPATIBILITY] Split event settings into outcomes:\n- {nameof(effect.evolveRandomTech)}\n- {nameof(effect.eventLockTech)}");
 
-//                data.evolveRandomTech = effect.evolveRandomTech;
-//                data.deEvolveRandomTech = effect.deEvolveRandomTech;
-//                data.randomTech = effect.randomTech;
-//                data.function = effect.function;
-//#if (!USE_32_COMPAT)
-//                data.eventLockTech = effect.eventLockTech;
-//#endif
+                EventOutcome[] array = event_.eventOutcomes;
+                Array.Resize(ref array, event_.eventOutcomes.Length - 1);
 
-//                EventOutcome[] array = event_.eventOutcomes;
-//                Array.Resize(ref array, event_.eventOutcomes.Length - 1);
-//                event_.eventOutcomes = array;
+                event_.eventOutcomes = [new() {
+                    logicalOp = last.logicalOp,
+                    diseaseEffect = new() {
+                        evolveRandomTech = effect.evolveRandomTech,
+                        randomTech = effect.randomTech
+                    }
+                }, new() {
+                    logicalOp = last.logicalOp,
+                    diseaseEffect = new() {
+                        eventLockTech = effect.eventLockTech
+                    }
+                }, ..array];
             }
         }
     }
