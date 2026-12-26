@@ -161,37 +161,6 @@ namespace SCPlus.patch.game_event
         internal static EventLockTech AsEventLock(string id) => new() { id = ExtractID(id), locked = !IsNegativeID(id) };
         internal static string FromEventLock(EventLockTech lockTech) => lockTech.locked ? lockTech.id : AsNegativeID(lockTech.id);
 
-        private static bool TryFind(EventNode root, string id, out EventNode node)
-        {
-            var effects = root.Effects();
-            if (effects == null || effects.Children == null || effects.Children.Count == 0) { node = null; return false; }
-            node = effects.Children[0];
-
-            return node.Type == id;
-        }
-
-        private static bool TryPatch(EventNode root, ref EventOutcome outcome, EventOutcome.ELogicalOp op, string id, Func<EventNode, DiseaseEffect> ctor)
-        {
-            if (TryFind(root, id, out var node))
-            {
-                outcome = new() { logicalOp = op, diseaseEffect = ctor(node) };
-                return false;
-            }
-
-            return true;
-        }
-
-        private static bool TryPatch(EventOutcome outcome, ref EventNode tree, string condition, Func<EventOutcome, bool> decider, Func<EventOutcome, EventNode> ctor)
-        {
-            if (!decider(outcome))
-            {
-                return true;
-            }
-
-            tree = new EventNode("conditional", condition, [new EventNode("do", "effects", [ctor(outcome)], "effects")]);
-            return false;
-        }
-
         private static bool TryPatch(EffectHandle handle, string id, HandleEditorOverlay overlay)
         {
             if (!handle.HasCurrent) return true;
@@ -265,6 +234,7 @@ namespace SCPlus.patch.game_event
         internal static readonly string LOCK_TECH_ID = "SCPLUS_lock_tech";
         internal const char NEGATIVE_TECH_PREFIX = '!';
 
+        private static bool IsModdedTree(this EventNode tree) => tree.Type != null && tree.Type.Contains("SCPLUS");
         private static EventNode Effects(this EventNode tree) => tree.Find("effects", false);
 
         private static CTechRandomOverlay mutateOverlay;
@@ -329,33 +299,125 @@ namespace SCPlus.patch.game_event
                 }
             }
 
-            [HarmonyPatch(typeof(EffectHandle))] private static class Handle
+            [HarmonyPatch(typeof(EffectHandle))]
+            private static class Handle
             {
-                [HarmonyPatch(nameof(EffectHandle.ClickedEditCurrent)), HarmonyPrefix] private static bool EditCurrent(EffectHandle __instance)
+                [HarmonyPatch(nameof(EffectHandle.ClickedEditCurrent)), HarmonyPrefix]
+                private static bool ClickedEditCurrent(EffectHandle __instance)
                     => TryPatch(__instance, EVOLVE_RANDOM_TECH_ID, mutateOverlay)
                     && TryPatch(__instance, DEVOLVE_RANDOM_TECH_ID)
                     && TryPatch(__instance, HIDE_TECH_ID, hideOverlay)
                     && TryPatch(__instance, LOCK_TECH_ID, lockOverlay);
+
+                [HarmonyPatch(nameof(EffectHandle.XMLFromTree)), HarmonyPrefix]
+                private static void XMLFromTree(ref EventNode tree)
+                {
+                    if (tree.IsModdedTree())
+                    {
+                        tree = EventNode.Null;
+                    }
+                }
             }
 
-            [HarmonyPatch(typeof(AlwaysBlock))] private static class Always
+            [HarmonyPatch(typeof(EffectBlockContainer))]
+            private static class EffectBlock
             {
-                [HarmonyPatch(nameof(AlwaysBlock.XMLFromTree)), HarmonyPrefix] private static bool AlwaysXML(EventNode tree, ref EventOutcome __result)
-                    => TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, EVOLVE_RANDOM_TECH_ID,
-                        node => new() { evolveRandomTech = true, randomTech = IDList(node.Data) })
-                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, DEVOLVE_RANDOM_TECH_ID, node => new() { deEvolveRandomTech = true })
-                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, HIDE_TECH_ID,
-                        node => new() { eventLockTech = [.. IDList(node.Data).Select(AsEventLock)] })
-                    && TryPatch(tree, ref __result, EventOutcome.ELogicalOp.ALWAYS, LOCK_TECH_ID,
-                        node => new DiseaseEffect().With(padlock, [.. IDList(node.Data).Select(AsEventLock)]));
+                [HarmonyPatch(nameof(TreeFromXML)), HarmonyPostfix]
+                private static void TreeFromXML(EventOutcome outcome, ref EventNode __result)
+                {
+                    if (outcome.diseaseEffect == null) return;
 
-                [HarmonyPatch(nameof(AlwaysBlock.TreeFromXML)), HarmonyPrefix] private static bool AlwaysTree(EventOutcome outcome, ref EventNode __result)
-                => TryPatch(outcome, ref __result, "always", o => o.diseaseEffect?.evolveRandomTech ?? false, o => EvolveRandomTech(o.diseaseEffect.randomTech))
-                && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect?.deEvolveRandomTech ?? false, o => DevolveRandomTech())
-                && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect?.eventLockTech?.Length > 0,
-                    o => HideTech(o.diseaseEffect.eventLockTech.Select(FromEventLock)))
-                && TryPatch(outcome, ref __result, "always", o => o.diseaseEffect?.Get(padlock)?.Length > 0,
-                    o => LockTech(o.diseaseEffect.Get(padlock).Select(FromEventLock)));
+                    var effect = outcome.diseaseEffect;
+
+                    if (effect.evolveRandomTech)
+                    {
+                        __result.Children.Add(EvolveRandomTech(effect.randomTech));
+                    }
+                    if (effect.deEvolveRandomTech)
+                    {
+                        __result.Children.Add(DevolveRandomTech());
+                    }
+                    if (effect.eventLockTech != null)
+                    {
+                        __result.Children.Add(HideTech(effect.eventLockTech.Select(FromEventLock)));
+                    }
+                    if (effect.Get(padlock) != null)
+                    {
+                        __result.Children.Add(LockTech(effect.Get(padlock).Select(FromEventLock)));
+                    }
+                }
+            }
+
+            [HarmonyPatch(typeof(OutcomeBlock))]
+            private static class Outcome
+            {
+                [HarmonyPatch(nameof(XMLFromTree)), HarmonyPostfix]
+                private static void XMLFromTree(EventNode tree, List<EventOutcome> __result)
+                {
+                    if (__result == null || __result.Count == 0) return;
+                    Apply(tree, __result[0]);
+                }
+
+                private static void Apply(EventNode tree, EventOutcome outcome)
+                {
+                    if (outcome == null) return;
+
+                    var effects = tree.Effects();
+                    if (effects == null) return;
+
+                    var diseaseEffect = outcome.diseaseEffect ?? new() { parameterEffects = [] };
+
+                    bool anyApply = false;
+                    foreach (var effect in effects.Children)
+                    {
+                        if (effect.Type == EVOLVE_RANDOM_TECH_ID)
+                        {
+                            diseaseEffect.evolveRandomTech = true;
+                            diseaseEffect.randomTech = Concat(diseaseEffect.randomTech, IDList(effect.Data));
+                            anyApply = true;
+                        }
+                        else if (effect.Type == DEVOLVE_RANDOM_TECH_ID)
+                        {
+                            diseaseEffect.deEvolveRandomTech = true;
+                            anyApply = true;
+                        }
+                        else if (effect.Type == HIDE_TECH_ID)
+                        {
+                            diseaseEffect.eventLockTech = Concat(diseaseEffect.eventLockTech, [.. IDList(effect.Data).Select(AsEventLock)]);
+                            anyApply = true;
+                        }
+                        else if (effect.Type == LOCK_TECH_ID)
+                        {
+                            diseaseEffect = ConcatWith(diseaseEffect, padlock, [.. IDList(effect.Data).Select(AsEventLock)]);
+                            anyApply = true;
+                        }
+                    }
+
+                    if (!anyApply) return;
+
+                    outcome.diseaseEffect = diseaseEffect;
+                    
+                    if (outcome.localEffect != null && outcome.localEffect.parameterEffects != null)
+                    {
+                        outcome.localEffect.parameterEffects = [.. outcome.localEffect.parameterEffects
+                            .Where(effect => effect.fieldName != null)];
+
+                        if (outcome.localEffect.parameterEffects.Length == 0)
+                        {
+                            outcome.localEffect = null;
+                        }
+                    }
+                }
+
+                private static T[] Concat<T>(T[] data, T[] extra)
+                {
+                    return [.. (data ?? []).Concat(extra)];
+                }
+
+                private static DiseaseEffect ConcatWith<F>(DiseaseEffect instance, IAccess<F[]> accessor, F[] extra)
+                {
+                    return instance.With(accessor, Concat(instance.Get(accessor), extra));
+                }
             }
         }
     }
