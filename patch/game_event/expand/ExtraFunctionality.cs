@@ -32,7 +32,7 @@ namespace SCPlus.patch.game_event
             var template = buttonTemplate.gameObject;
 
             if (!TryCreateTechRandomScreen(out mutateOverlay)
-                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "evolve_random_tech", mutateOverlay, out _))
+                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "evolve_random_tech", mutateOverlay, [EVOLVE_RANDOM_TECH_ID], out _))
             {
                 Plugin.LogWarning("Could not create tech mutation outcome type");
             }
@@ -43,26 +43,26 @@ namespace SCPlus.patch.game_event
                     TabManager.instance.CloseAllTabMenus();
                     handle.Save();
                     handle.SyntaxTree = DevolveRandomTech();
-                }, out _))
+                }, [DEVOLVE_RANDOM_TECH_ID], out _))
             {
                 Plugin.LogWarning("Could not create tech devolve outcome type");
             }
 
             if (!TryCreateTechLockScreen("Hide", HideTech, out hideOverlay)
-                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "hide_tech", hideOverlay, out _))
+                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "hide_tech", hideOverlay, [HIDE_TECH_ID], out _))
             {
                 Plugin.LogWarning("Could not create tech hiding outcome type");
             }
 
             if (!TryCreateTechLockScreen("Lock", LockTech, out lockOverlay)
-                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "lock_tech", lockOverlay, out _))
+                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "lock_tech", lockOverlay, [LOCK_TECH_ID], out _))
             {
                 Plugin.LogWarning("Could not create tech locking outcome type");
             }
         }
 
         private static bool TryCreateOverlayOutcomeButton(GameObject template, ExpressionMenu menu, UITable table, UIStretchMultiple stretch,
-            string label, HandleEditorOverlay overlay, out TabItem tabItem)
+            string label, HandleEditorOverlay overlay, string[] incompatibilities, out TabItem tabItem)
         {
             return TryCreateDelegateOutcomeButton(template, menu, table, stretch, label, handle =>
             {
@@ -70,13 +70,13 @@ namespace SCPlus.patch.game_event
                 handle.Save();
                 handle.SyntaxTree = EventNode.Null;
                 handle.OpenEditor(overlay);
-            }, out tabItem);
+            }, incompatibilities, out tabItem);
         }
 
         private static bool TryCreateDelegateOutcomeButton(GameObject template, ExpressionMenu menu, UITable table, UIStretchMultiple stretch,
-            string label, Action<EffectHandle> @delegate, out TabItem tabItem)
+            string label, Action<EffectHandle> @delegate, string[] incompatibilities, out TabItem tabItem)
         {
-            if (!TryCreateOutcomeButton(template, menu, table, stretch, label, out tabItem)
+            if (!TryCreateOutcomeButton(template, menu, table, stretch, label, incompatibilities, out tabItem)
                 || tabItem.button == null)
             {
                 return false;
@@ -91,7 +91,7 @@ namespace SCPlus.patch.game_event
         }
 
         private static bool TryCreateOutcomeButton(GameObject template, ExpressionMenu menu, UITable table, UIStretchMultiple stretch,
-            string label, out TabItem tabItem)
+            string label, string[] incompatibilities, out TabItem tabItem)
         {
             var root = table.transform;
             var lastSprite = root.GetChild(root.childCount - 1).GetComponent<UISprite>();
@@ -103,6 +103,8 @@ namespace SCPlus.patch.game_event
             text.GetComponent<UILabel>().text = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, label);
 
             tabItem = instance.GetComponent<TabItem>();
+            tabItem.requireChanges = false;
+            tabItem.requireScenario = false;
             menu.items.Add(tabItem);
 
             var sprite = instance.GetComponent<UISprite>();
@@ -113,6 +115,11 @@ namespace SCPlus.patch.game_event
             stretch.containers[stretch.containers.Length - 1] = text.gameObject;
 
             stretch.GetComponent<UISprite>().height += 50;
+
+            if (incompatibilities != null)
+            {
+                toggleableTabItems.Add(new(tabItem, container => incompatibilities.All(id => !container.SyntaxTree.FindByType(id))));
+            }
 
             return true;
         }
@@ -160,6 +167,18 @@ namespace SCPlus.patch.game_event
         internal static string ExtractID(string id) => id.TrimStart(NEGATIVE_TECH_PREFIX);
         internal static EventLockTech AsEventLock(string id) => new() { id = ExtractID(id), locked = !IsNegativeID(id) };
         internal static string FromEventLock(EventLockTech lockTech) => lockTech.locked ? lockTech.id : AsNegativeID(lockTech.id);
+
+        private static bool FindByType(this EventNode node, string type)
+        {
+            if (node.Type == type) return true;
+
+            foreach (var child in node.Children)
+            {
+                if (FindByType(child, type)) return true;
+            }
+
+            return false;
+        }
 
         private static bool TryPatch(EffectHandle handle, string id, HandleEditorOverlay overlay)
         {
@@ -240,6 +259,7 @@ namespace SCPlus.patch.game_event
         private static CTechRandomOverlay mutateOverlay;
         private static CTechLockOverlay hideOverlay;
         private static CTechLockOverlay lockOverlay;
+        private static readonly List<ToggleableTabItem> toggleableTabItems = [];
 
         private static T With<T, F>(this T instance, IAccess<F> access, F value)
         {
@@ -262,6 +282,8 @@ namespace SCPlus.patch.game_event
             void IAccess<T>.Set(object instance, object value) => Field.SetValue(instance, value);
         }
 
+        private record ToggleableTabItem(TabItem TabItem, Func<BlockContainer, bool> Status);
+
         [HarmonyPatch(typeof(CEventScreen), nameof(CEventScreen.Initialise))]
         private static class Patch
         {
@@ -279,15 +301,32 @@ namespace SCPlus.patch.game_event
         [HarmonyPatch]
         private static class PatchMulti
         {
-            [HarmonyPatch(typeof(EventNode))] private static class Node
+            [HarmonyPatch(typeof(EffectHandle))]
+            private static class Effect
             {
-                [HarmonyPatch(nameof(EventNode.Summary)), HarmonyPrefix] private static bool Summary(EventNode __instance, ref string __result)
+                [HarmonyPatch(nameof(ClickedDropdown)), HarmonyPostfix]
+                private static void ClickedDropdown(EffectHandle __instance)
+                {
+                    var container = __instance.block.Container;
+                    foreach (var toggleableTabItem in toggleableTabItems)
+                    {
+                        toggleableTabItem.TabItem.SetEnabled(toggleableTabItem.Status(container));
+                    }
+                }
+            }
+
+            [HarmonyPatch(typeof(EventNode))]
+            private static class Node
+            {
+                [HarmonyPatch(nameof(EventNode.Summary)), HarmonyPrefix]
+                private static bool Summary(EventNode __instance, ref string __result)
                     => TryPatchSummaryList(__instance, EVOLVE_RANDOM_TECH_ID, "evolve_random_tech", ref __result)
                     && TryPatchSummarySimple(__instance, DEVOLVE_RANDOM_TECH_ID, "devolve_random_tech", ref __result)
                     && TryPatchSummaryList(__instance, HIDE_TECH_ID, "hide_tech", ref __result)
                     && TryPatchSummaryList(__instance, LOCK_TECH_ID, "lock_tech", ref __result);
 
-                [HarmonyPatch(nameof(EventNode.IsNull), MethodType.Getter), HarmonyPrefix] private static bool IsNull(EventNode __instance, ref bool __result)
+                [HarmonyPatch(nameof(EventNode.IsNull), MethodType.Getter), HarmonyPrefix]
+                private static bool IsNull(EventNode __instance, ref bool __result)
                 {
                     if (__instance.Type == DEVOLVE_RANDOM_TECH_ID)
                     {
