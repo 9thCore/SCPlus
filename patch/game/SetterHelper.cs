@@ -47,6 +47,38 @@ namespace SCPlus.patch.game
             return true;
         }
 
+        internal static TriggerList CreateDropdownLessTriggerList(Transform parent)
+        {
+            var instance = CreateTriggerList(parent);
+            instance.deleteButton.gameObject.SetActive(false);
+            instance.transform.localPosition = Vector3.zero;
+
+            if (HierarchyHelper.TryFind(instance.transform, "Help_Button", out var help))
+            {
+                help.gameObject.SetActive(false);
+            }
+
+            if (HierarchyHelper.TryFind(instance.transform, "Name", out var name))
+            {
+                name.gameObject.SetActive(false);
+            }
+
+            if (HierarchyHelper.TryFind(instance.list.transform, "Content", out var content))
+            {
+                content.gameObject.SetActive(false);
+            }
+
+            return instance;
+        }
+
+        internal static TriggerList CreateTriggerList(Transform parent)
+        {
+            var instance = GameObject.Instantiate(techTriggerOverlay.listPrefab.gameObject, parent);
+            var trigger = instance.GetComponent<TriggerList>();
+            trigger.AddDelegates();
+            return trigger;
+        }
+
         internal static GameObject CreateButton(UITable uiTable, ListSetter setterTemplate, LanguageRegister.LocalizationKey key, string internalName, EventDelegate.Callback callback)
         {
             GameObject gameObject = CreateSetter(uiTable, setterTemplate, key, internalName, "", out ListSetter setter, false);

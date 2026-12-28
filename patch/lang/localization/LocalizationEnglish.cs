@@ -406,6 +406,21 @@ namespace SCPlus.patch.lang.localization
                     instruction = "The following traits will be unlocked when this event fires.",
                     help = "Existing trait(s) that will be unlocked."
                 });
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_tech"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Evolve Technology");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_tech_summary_null"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Evolve Technology (None)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_tech_summary_one"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Evolve Technology ({{0}})");
         }
 
         internal static void PerCountryTranslations()

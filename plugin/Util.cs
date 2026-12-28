@@ -1,6 +1,7 @@
 ﻿using SCPlus.patch.lang;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
@@ -9,6 +10,24 @@ namespace SCPlus.plugin
 {
     internal static class Util
     {
+        internal static void SetTech(this UIDropdownPopupList dropdown, bool includeNone = false, Func<Technology, bool> validator = null)
+        {
+            var validTech = validator != null ? Technologies.Where(validator) : Technologies;
+
+            dropdown.Clear();
+            dropdown.contents.Clear();
+
+            if (includeNone)
+            {
+                dropdown.AddElement(CLocalisationManager.GetText("UI_None"));
+            }
+
+            foreach (var tech in validTech)
+            {
+                dropdown.AddElement(CLocalisationManager.GetText(tech.name, ignoreErrors: true), value: tech.id);
+            }
+        }
+
         internal static TEnum[] GetValues<TEnum>() where TEnum : Enum
         {
             return [.. typeof(TEnum)
@@ -64,5 +83,9 @@ namespace SCPlus.plugin
         {
 
         }
+
+        private static Disease CurrentDisease => ScenarioCreatorAPI.Instance.CurrentDisease;
+        private static IEnumerable<Technology> Technologies =>
+            CurrentDisease != null ? CurrentDisease.technologies : ScenarioCreatorAPI.Instance.allTechs.Values;
     }
 }

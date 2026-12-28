@@ -10,7 +10,9 @@ namespace SCPlus.patcher.impl
 
         protected override IEnumerable<FieldPatchDefinition> FieldPatches => [
             new FieldExistencePatchDefinition("padlockTech", FieldAttributes.Public, Module.GetType(nameof(EventLockTech)).MakeArrayType())
-            .WithXMLElementAttribute("PadlockTech")
+            .WithXMLElementAttribute("PadlockTech"),
+            new FieldExistencePatchDefinition("evolveTech", FieldAttributes.Public, Module.TypeSystem.String)
+            .WithXMLElementAttribute("EvolveTech")
             ];
     }
 }

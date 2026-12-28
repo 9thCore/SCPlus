@@ -37,6 +37,22 @@ namespace SCPlus.patch.game_event
                 Plugin.LogWarning("Could not create tech mutation outcome type");
             }
 
+            if (TryCreateDelegateOutcomeButton(template, menu, table2, stretch, "evolve_tech", handle =>
+            {
+                handle.Save();
+                handle.SyntaxTree = EvolveTech("");
+                OnConfigureEvolveTech(handle);
+            }, [EVOLVE_TECH_ID], out _))
+            {
+                evolveTechTrigger = SetterHelper.CreateDropdownLessTriggerList(SetterHelper.eventScreen.transform);
+                evolveTechTrigger.name = "SCPLUS_EvolveTechTriggerList";
+                evolveTechTrigger.list.transform.localPosition = new Vector3(1.3f, 33f, 0f);
+            }
+            else
+            {
+                Plugin.LogWarning("Could not create tech evolve outcome type");
+            }
+
             if (!TryCreateDelegateOutcomeButton(template, menu, table2, stretch, "devolve_random_tech",
                 handle =>
                 {
@@ -152,13 +168,13 @@ namespace SCPlus.patch.game_event
 
         internal static string[] IDList(string data)
         {
-            if (data == null || data == "*") { return null; }
+            if (string.IsNullOrEmpty(data)) { return null; }
             return [.. DataImporter.TechListFromString(data).Select(id => id.Trim())];
         }
 
         internal static string IDList(IEnumerable<string> data)
         {
-            if (data == null) { return "*"; }
+            if (data == null) { return ""; }
             return data.Join();
         }
 
@@ -207,6 +223,19 @@ namespace SCPlus.patch.game_event
             return true;
         }
 
+        private static bool TryPatch(EffectHandle handle, string id, Action<EffectHandle> callback)
+        {
+            if (!handle.HasCurrent) return true;
+
+            if (handle.SyntaxTree.Type == id)
+            {
+                callback(handle);
+                return false;
+            }
+
+            return true;
+        }
+
         private static bool TryPatchSummaryList(EventNode node, string id, string prefix, ref string result)
         {
             if (node.Type != id) return true;
@@ -242,12 +271,32 @@ namespace SCPlus.patch.game_event
             return false;
         }
 
+        internal static void OnConfigureEvolveTech(EffectHandle handle)
+        {
+            TabManager.instance.CloseAllTabMenus();
+
+            evolveTechTrigger.transform.position = handle.menuAnchor.position;
+
+            evolveTechTrigger.list.SetTech(includeNone: true);
+            evolveTechTrigger.list.DisableElements([handle.SyntaxTree.Data]);
+            evolveTechTrigger.onSelect = (id, _) =>
+            {
+                handle.Save();
+                handle.SyntaxTree = EvolveTech(id);
+            };
+
+            UICamera.currentDropdown = evolveTechTrigger.list;
+            evolveTechTrigger.list.SetActive(true);
+        }
+
         internal static EventNode EvolveRandomTech(IEnumerable<string> data) => new(EVOLVE_RANDOM_TECH_ID, IDList(data));
+        internal static EventNode EvolveTech(string data) => new(EVOLVE_TECH_ID, data);
         internal static EventNode DevolveRandomTech() => new(DEVOLVE_RANDOM_TECH_ID);
         internal static EventNode HideTech(IEnumerable<string> data) => new(HIDE_TECH_ID, IDList(data));
         internal static EventNode LockTech(IEnumerable<string> data) => new(LOCK_TECH_ID, IDList(data));
 
         internal static readonly string EVOLVE_RANDOM_TECH_ID = "SCPLUS_evolve_random_tech";
+        internal static readonly string EVOLVE_TECH_ID = "SCPLUS_evolve_tech";
         internal static readonly string DEVOLVE_RANDOM_TECH_ID = "SCPLUS_devolve_random_tech";
         internal static readonly string HIDE_TECH_ID = "SCPLUS_hide_tech";
         internal static readonly string LOCK_TECH_ID = "SCPLUS_lock_tech";
@@ -259,6 +308,7 @@ namespace SCPlus.patch.game_event
         private static CTechRandomOverlay mutateOverlay;
         private static CTechLockOverlay hideOverlay;
         private static CTechLockOverlay lockOverlay;
+        private static TriggerList evolveTechTrigger;
         private static readonly List<ToggleableTabItem> toggleableTabItems = [];
 
         private static T With<T, F>(this T instance, IAccess<F> access, F value)
@@ -270,6 +320,7 @@ namespace SCPlus.patch.game_event
         private static F Get<T, F>(this T instance, IAccess<F> access) => access.Get(instance);
 
         private static readonly FieldAccess<EventLockTech[]> padlock = new(AccessTools.Field(typeof(DiseaseEffect), "padlockTech"));
+        private static readonly FieldAccess<string> evolve = new(AccessTools.Field(typeof(DiseaseEffect), "evolveTech"));
 
         private interface IAccess<T>
         {
@@ -321,6 +372,7 @@ namespace SCPlus.patch.game_event
                 [HarmonyPatch(nameof(EventNode.Summary)), HarmonyPrefix]
                 private static bool Summary(EventNode __instance, ref string __result)
                     => TryPatchSummaryList(__instance, EVOLVE_RANDOM_TECH_ID, "evolve_random_tech", ref __result)
+                    && TryPatchSummaryList(__instance, EVOLVE_TECH_ID, "evolve_tech", ref __result)
                     && TryPatchSummarySimple(__instance, DEVOLVE_RANDOM_TECH_ID, "devolve_random_tech", ref __result)
                     && TryPatchSummaryList(__instance, HIDE_TECH_ID, "hide_tech", ref __result)
                     && TryPatchSummaryList(__instance, LOCK_TECH_ID, "lock_tech", ref __result);
@@ -344,6 +396,7 @@ namespace SCPlus.patch.game_event
                 [HarmonyPatch(nameof(EffectHandle.ClickedEditCurrent)), HarmonyPrefix]
                 private static bool ClickedEditCurrent(EffectHandle __instance)
                     => TryPatch(__instance, EVOLVE_RANDOM_TECH_ID, mutateOverlay)
+                    && TryPatch(__instance, EVOLVE_TECH_ID, OnConfigureEvolveTech)
                     && TryPatch(__instance, DEVOLVE_RANDOM_TECH_ID)
                     && TryPatch(__instance, HIDE_TECH_ID, hideOverlay)
                     && TryPatch(__instance, LOCK_TECH_ID, lockOverlay);
@@ -383,6 +436,10 @@ namespace SCPlus.patch.game_event
                     if (effect.Get(padlock) != null)
                     {
                         __result.Children.Add(LockTech(effect.Get(padlock).Select(FromEventLock)));
+                    }
+                    if (effect.Get(evolve) != null)
+                    {
+                        __result.Children.Add(EvolveTech(effect.Get(evolve)));
                     }
                 }
             }
@@ -428,6 +485,11 @@ namespace SCPlus.patch.game_event
                         else if (effect.Type == LOCK_TECH_ID)
                         {
                             diseaseEffect = ConcatWith(diseaseEffect, padlock, [.. IDList(effect.Data).Select(AsEventLock)]);
+                            anyApply = true;
+                        }
+                        else if (effect.Type == EVOLVE_TECH_ID)
+                        {
+                            diseaseEffect = diseaseEffect.With(evolve, effect.Data);
                             anyApply = true;
                         }
                     }
