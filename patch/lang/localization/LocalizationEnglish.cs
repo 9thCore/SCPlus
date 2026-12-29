@@ -421,6 +421,87 @@ namespace SCPlus.patch.lang.localization
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "evolve_tech_summary_one"),
                 $"{LanguageRegister.SCPLUS_PREFIX} Evolve Technology ({{0}})");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "transfer_population"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Transfer Population");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "transfer_population_summary_null"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Transfer Population (Null)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "transfer_population_summary_two"),
+                $"{LanguageRegister.SCPLUS_PREFIX} {{0}} -> {{1}}");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "transfer_population_overlay"),
+                $"{LanguageRegister.SCPLUS_PREFIX} {{0}} -> {{1}}: {{2}}");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "transfer_population_overlay_summary"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Whatever the result of the equation will be, will be how much of the population will be transferred " +
+                "from the first selection to the second. Choosing \"None\" as the first population type will have the effect of creating population " +
+                "of the second type from thin air, while choosing as the second population type will have the effect of removing population of the " +
+                "first type. A negative value reverses the process.\n" +
+                "\"Immune\" and \"Susceptible\" seem to only be used by the original game in the Simian Flu, and will cause the country screen's " +
+                "population information to no longer match up otherwise." +
+                "\n(You might have to click multiple times to bring up the menu for the equation dropdowns. No idea why lol)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_none"),
+                $"{LanguageRegister.SCPLUS_PREFIX} None");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_healthy"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Healthy");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_infected"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Infected");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_dead"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Dead");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_zombie"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Zombie/Vampire");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_ape_healthy"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Healthy (Ape)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_ape_infected"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Infected (Ape)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_ape_dead"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Dead (Ape)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_healthy_immune"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Healthy (Immune)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_healthy_susceptible"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Healthy (Susceptible)");
         }
 
         internal static void PerCountryTranslations()

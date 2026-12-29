@@ -19,6 +19,7 @@ namespace SCPlus.patch.game
         internal static CEventAdvancedSubscreen tabAdvancedComponent;
         internal static OutcomePanel outcomePanel;
         internal static CTechTriggerOverlay techTriggerOverlay;
+        internal static OutcomeExpressionEditorOverlay outcomeExpressionEditorOverlay;
         internal static ulong currentIndex;
 
         internal static bool EventScreenExists()
@@ -30,6 +31,7 @@ namespace SCPlus.patch.game
 
             if (!HierarchyHelper.TryFindComponentWithLogging(HierarchyHelper.Root.transform, out eventScreen)
                 || !HierarchyHelper.TryFindComponentWithLogging(HierarchyHelper.Root.transform, out techTriggerOverlay)
+                || !HierarchyHelper.TryFindComponentWithLogging(HierarchyHelper.Root.transform, out outcomeExpressionEditorOverlay)
                 || !HierarchyHelper.TryFindWithLogging(eventScreen.transform, "Anchor Right", out anchor)
                 || !HierarchyHelper.TryFindWithLogging(anchor, "Event_List", out eventList)
                 || !HierarchyHelper.TryFindWithLogging(anchor, "Event_Details", out eventDetails)
@@ -226,7 +228,7 @@ namespace SCPlus.patch.game
                 return false;
             }
 
-            GameObject techScreen = GameObject.Instantiate(SetterHelper.techTriggerOverlay.gameObject);
+            GameObject techScreen = GameObject.Instantiate(techTriggerOverlay.gameObject);
             techScreen.SetActive(false);
             techScreen.name = $"{LanguageRegister.SCPLUS_TRANSLATION_KEY}_{key}_TechScreen_{suffix}";
             HierarchyHelper.Parent(techScreen.transform, HierarchyHelper.Camera.transform);
@@ -267,6 +269,42 @@ namespace SCPlus.patch.game
             instructionUntriggeredLabel.text = LanguageRegister.GetLocalizationTag(key, $"TechScreen_Instruction_Not_{suffix}");
 
 
+            return true;
+        }
+
+        internal static bool TryCreateExpressionOverlay<T>(LanguageRegister.LocalizationKey key, string suffix, out T overlay) where T : OutcomeExpressionEditorOverlay
+        {
+            if (!EventScreenExists())
+            {
+                overlay = null;
+                return false;
+            }
+
+            GameObject screen = GameObject.Instantiate(outcomeExpressionEditorOverlay.gameObject);
+            screen.SetActive(false);
+            screen.name = $"{LanguageRegister.SCPLUS_TRANSLATION_KEY}_{key}_ExpressionOverlay_{suffix}";
+            HierarchyHelper.Parent(screen.transform, HierarchyHelper.Camera.transform);
+            screen.transform.position = Vector3.zero;
+
+            if (!HierarchyHelper.TryFindComponentWithLogging(screen.transform, out OutcomeExpressionEditorOverlay baseOverlay)
+                || !HierarchyHelper.TryFindWithLogging(screen.transform, "Anchor Center", out var intermediary)
+                || !HierarchyHelper.TryFindWithLogging(intermediary, "Text_Info", out var text))
+            {
+                overlay = null;
+                return false;
+            }
+
+            text.GetComponent<UILabel>().text = LanguageRegister.GetLocalizationTag(key, $"{suffix}_overlay_summary");
+
+            baseOverlay.outcomeDropdown.id = $"{LanguageRegister.SCPLUS_TRANSLATION_KEY}_{key}_expression_outdrop_{suffix}";
+            baseOverlay.outcomeDropdown.Awake();
+
+            baseOverlay.expressionDropdown.id = $"{LanguageRegister.SCPLUS_TRANSLATION_KEY}_{key}_expression_expdrop_{suffix}";
+            baseOverlay.expressionDropdown.Awake();
+
+            HierarchyHelper.SwitchComponentWithSub(true, false, baseOverlay, out overlay);
+
+            overlay.Initialise();
             return true;
         }
 

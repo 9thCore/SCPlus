@@ -1,6 +1,7 @@
 ﻿using HarmonyLib;
 using SCPlus.patch.game;
 using SCPlus.patch.game_event.expand;
+using SCPlus.patch.game_event.expand.expression_editor;
 using SCPlus.patch.game_event.expand.tech_overlay;
 using SCPlus.patch.game_event.tech_overlay;
 using SCPlus.patch.hierarchy;
@@ -75,6 +76,12 @@ namespace SCPlus.patch.game_event
             {
                 Plugin.LogWarning("Could not create tech locking outcome type");
             }
+
+            if (!TryCreateTransferPopulationOverlay(out transferPopulationOverlay)
+                || !TryCreateOverlayOutcomeButton(template, menu, table2, stretch, "transfer_population", transferPopulationOverlay, null, out _))
+            {
+                Plugin.LogWarning("Could not create population transfer outcome type");
+            }
         }
 
         private static bool TryCreateOverlayOutcomeButton(GameObject template, ExpressionMenu menu, UITable table, UIStretchMultiple stretch,
@@ -140,6 +147,31 @@ namespace SCPlus.patch.game_event
             return true;
         }
 
+        private static bool TryCreateTransferPopulationOverlay(out TransferPopulationEditorOverlay overlay)
+        {
+            if (!SetterHelper.TryCreateExpressionOverlay(LanguageRegister.LocalizationKey.ExtraFunc, "transfer_population", out overlay)
+                || !HierarchyHelper.TryFindWithLogging(overlay.expressionContainer.transform, "02_Dummy", out var comparator)
+                || !HierarchyHelper.TryFindComponentWithLogging(overlay.transform, out UIDropdownPopupList list))
+            {
+                return false;
+            }
+
+            overlay.variable.gameObject.SetActive(false);
+            comparator.gameObject.SetActive(false);
+
+            var fromList = GameObject.Instantiate(list.gameObject, list.transform.parent);
+            fromList.transform.localPosition = new Vector3(-733f, 490f, 0f);
+            fromList.SetActive(true);
+
+            var toList = GameObject.Instantiate(list.gameObject, list.transform.parent);
+            toList.transform.localPosition = new Vector3(67f, 490f, 0f);
+            toList.SetActive(true);
+
+            overlay.InitCustom(fromList.GetComponent<UIDropdownPopupList>(), toList.GetComponent<UIDropdownPopupList>());
+
+            return true;
+        }
+
         private static bool TryCreateTechRandomScreen(out CTechRandomOverlay overlay)
         {
             if (!SetterHelper.TryCreateTechScreen(LanguageRegister.LocalizationKey.ExtraFunc, "Random", out overlay)
@@ -178,6 +210,20 @@ namespace SCPlus.patch.game_event
             return data.Join();
         }
 
+        internal static string TwoPack(string a, string b) => $"{a}:{b}";
+        internal static bool TwoPack(string data, out string a, out string b)
+        {
+            if (string.IsNullOrEmpty(data) || !data.Contains(":"))
+            {
+                a = null; b = null;
+                return false;
+            }
+
+            var l = data.Split(':');
+            a = l[0]; b = l[1];
+            return true;
+        }
+
         internal static string AsNegativeID(string id) => $"{NEGATIVE_TECH_PREFIX}{id}";
         internal static bool IsNegativeID(string id) => id[0] == NEGATIVE_TECH_PREFIX;
         internal static string ExtractID(string id) => id.TrimStart(NEGATIVE_TECH_PREFIX);
@@ -201,6 +247,21 @@ namespace SCPlus.patch.game_event
             if (!handle.HasCurrent) return true;
 
             if (handle.SyntaxTree.Type == id)
+            {
+                handle.Save();
+                handle.OpenEditor(overlay);
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool TryPatchOperator(EffectHandle handle, string id, HandleEditorOverlay overlay)
+        {
+            if (!handle.HasCurrent) return true;
+
+            if (handle.SyntaxTree.Type == "operator" && handle.SyntaxTree.Children.Count > 2
+                && handle.SyntaxTree.Children[2].Type == id)
             {
                 handle.Save();
                 handle.OpenEditor(overlay);
@@ -271,6 +332,31 @@ namespace SCPlus.patch.game_event
             return false;
         }
 
+        private static bool TryPatchSummaryTwo(EventNode node, string id, string prefix, ref string result)
+        {
+            if (node.Type != id) return true;
+            string tag;
+
+            if (!TwoPack(node.Data, out var a, out var b))
+            {
+                tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_null");
+                result = CLocalisationManager.GetText(tag, ignoreErrors: true);
+                return false;
+            }
+
+            tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_two");
+            result = string.Format(CLocalisationManager.GetText(tag, ignoreErrors: true), a, b);
+            return false;
+        }
+
+        private static bool TryPatchSummaryOperator(SummaryPatch call, EventNode node, string id, string prefix, ref string result)
+        {
+            if (node.Type != "operator" || node.Children.Count < 3) return true;
+
+            var custom = node.Children[2];
+            return call(custom, id, prefix, ref result);
+        }
+
         internal static void OnConfigureEvolveTech(EffectHandle handle)
         {
             TabManager.instance.CloseAllTabMenus();
@@ -294,12 +380,14 @@ namespace SCPlus.patch.game_event
         internal static EventNode DevolveRandomTech() => new(DEVOLVE_RANDOM_TECH_ID);
         internal static EventNode HideTech(IEnumerable<string> data) => new(HIDE_TECH_ID, IDList(data));
         internal static EventNode LockTech(IEnumerable<string> data) => new(LOCK_TECH_ID, IDList(data));
+        internal static EventNode TransferPopulation(string from, string to) => new(TRANSFER_POPULATION_ID, TwoPack(from, to));
 
         internal static readonly string EVOLVE_RANDOM_TECH_ID = "SCPLUS_evolve_random_tech";
         internal static readonly string EVOLVE_TECH_ID = "SCPLUS_evolve_tech";
         internal static readonly string DEVOLVE_RANDOM_TECH_ID = "SCPLUS_devolve_random_tech";
         internal static readonly string HIDE_TECH_ID = "SCPLUS_hide_tech";
         internal static readonly string LOCK_TECH_ID = "SCPLUS_lock_tech";
+        internal static readonly string TRANSFER_POPULATION_ID = "SCPLUS_transfer_population";
         internal const char NEGATIVE_TECH_PREFIX = '!';
 
         private static bool IsModdedTree(this EventNode tree) => tree.Type != null && tree.Type.Contains("SCPLUS");
@@ -309,6 +397,7 @@ namespace SCPlus.patch.game_event
         private static CTechLockOverlay hideOverlay;
         private static CTechLockOverlay lockOverlay;
         private static TriggerList evolveTechTrigger;
+        private static TransferPopulationEditorOverlay transferPopulationOverlay;
         private static readonly List<ToggleableTabItem> toggleableTabItems = [];
 
         private static T With<T, F>(this T instance, IAccess<F> access, F value)
@@ -334,6 +423,8 @@ namespace SCPlus.patch.game_event
         }
 
         private record ToggleableTabItem(TabItem TabItem, Func<BlockContainer, bool> Status);
+
+        private delegate bool SummaryPatch(EventNode node, string id, string prefix, ref string result);
 
         [HarmonyPatch(typeof(CEventScreen), nameof(CEventScreen.Initialise))]
         private static class Patch
@@ -375,7 +466,8 @@ namespace SCPlus.patch.game_event
                     && TryPatchSummaryList(__instance, EVOLVE_TECH_ID, "evolve_tech", ref __result)
                     && TryPatchSummarySimple(__instance, DEVOLVE_RANDOM_TECH_ID, "devolve_random_tech", ref __result)
                     && TryPatchSummaryList(__instance, HIDE_TECH_ID, "hide_tech", ref __result)
-                    && TryPatchSummaryList(__instance, LOCK_TECH_ID, "lock_tech", ref __result);
+                    && TryPatchSummaryList(__instance, LOCK_TECH_ID, "lock_tech", ref __result)
+                    && TryPatchSummaryOperator(TryPatchSummaryTwo, __instance, TRANSFER_POPULATION_ID, "transfer_population", ref __result);
 
                 [HarmonyPatch(nameof(EventNode.IsNull), MethodType.Getter), HarmonyPrefix]
                 private static bool IsNull(EventNode __instance, ref bool __result)
@@ -399,7 +491,8 @@ namespace SCPlus.patch.game_event
                     && TryPatch(__instance, EVOLVE_TECH_ID, OnConfigureEvolveTech)
                     && TryPatch(__instance, DEVOLVE_RANDOM_TECH_ID)
                     && TryPatch(__instance, HIDE_TECH_ID, hideOverlay)
-                    && TryPatch(__instance, LOCK_TECH_ID, lockOverlay);
+                    && TryPatch(__instance, LOCK_TECH_ID, lockOverlay)
+                    && TryPatchOperator(__instance, TRANSFER_POPULATION_ID, transferPopulationOverlay);
 
                 [HarmonyPatch(nameof(EffectHandle.XMLFromTree)), HarmonyPrefix]
                 private static void XMLFromTree(ref EventNode tree)
@@ -440,6 +533,43 @@ namespace SCPlus.patch.game_event
                     if (effect.Get(evolve) != null)
                     {
                         __result.Children.Add(EvolveTech(effect.Get(evolve)));
+                    }
+                }
+            }
+
+            [HarmonyPatch(typeof(OutcomeExpressionEditorOverlay))]
+            private static class OutcomeExpressionEditor
+            {
+                [HarmonyPatch(nameof(TreeFromXML)), HarmonyPostfix]
+                private static void TreeFromXML(ParameterEffect effect, ref EventNode __result)
+                {
+                    if (__result.IsNull) return;
+
+                    if (!string.IsNullOrEmpty(effect.popFromString) && !string.IsNullOrEmpty(effect.popToString))
+                    {
+                        __result.Children.Add(TransferPopulation(effect.popFromString, effect.popToString));
+                    }
+                }
+
+                [HarmonyPatch(nameof(XMLFromTree)), HarmonyPostfix]
+                private static void XMLFromTree(EventNode tree, ref ParameterEffect __result)
+                {
+                    if (tree.Children.Count == 3)
+                    {
+                        var node = tree.Children[2];
+
+                        if (node.Type == TRANSFER_POPULATION_ID && TwoPack(node.Data, out var from, out var to))
+                        {
+                            __result.target = EReflectionTarget.LOCALDISEASE;
+                            __result.op = ParameterEffect.EOperator.SET;
+                            __result.popFromString = from;
+                            __result.popToString = to;
+
+                            if (__result.parameters == null || __result.parameters.Length < 1)
+                            {
+                                __result.parameters = [ExpressionEditorSubpanel.XMLFromTree(tree.Children[1])];
+                            }
+                        }
                     }
                 }
             }

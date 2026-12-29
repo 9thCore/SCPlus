@@ -251,6 +251,11 @@ namespace SCPlus.patch.lang
             return $"{SCPLUS_TRANSLATION_KEY}_{key}_{suffix}";
         }
 
+        internal static string GetText(LocalizationKey key, string suffix)
+        {
+            return CLocalisationManager.GetText(GetLocalizationTag(key, suffix), ignoreErrors: true);
+        }
+
         internal static void DefaultWidenAccess(string language, string suffix = "Widened access")
         {
             WIDEN_ACCESS_MODIFIED_LANGUAGES.Add(language);
