@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12430.235
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SCPlus", "SCPlus.csproj", "{CC5F31CB-91AD-472B-B0E0-BEDAE2B42330}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Patcher|x64 = Patcher|x64
+		Patcher|x86 = Patcher|x86
+		Plugin|x64 = Plugin|x64
+		Plugin|x86 = Plugin|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CC5F31CB-91AD-472B-B0E0-BEDAE2B42330}.Patcher|x64.ActiveCfg = Patcher|x64
+		{CC5F31CB-91AD-472B-B0E0-BEDAE2B42330}.Patcher|x64.Build.0 = Patcher|x64
+		{CC5F31CB-91AD-472B-B0E0-BEDAE2B42330}.Patcher|x86.ActiveCfg = Patcher|x86
+		{CC5F31CB-91AD-472B-B0E0-BEDAE2B42330}.Patcher|x86.Build.0 = Patcher|x86
+		{CC5F31CB-91AD-472B-B0E0-BEDAE2B42330}.Plugin|x64.ActiveCfg = Plugin|x64
+		{CC5F31CB-91AD-472B-B0E0-BEDAE2B42330}.Plugin|x64.Build.0 = Plugin|x64
+		{CC5F31CB-91AD-472B-B0E0-BEDAE2B42330}.Plugin|x86.ActiveCfg = Plugin|x86
+		{CC5F31CB-91AD-472B-B0E0-BEDAE2B42330}.Plugin|x86.Build.0 = Plugin|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {14D5D80B-5A11-4491-AD53-0D2F078EE170}
+	EndGlobalSection
+EndGlobal

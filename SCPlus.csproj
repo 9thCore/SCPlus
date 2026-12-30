@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework Condition="'$(Platform)'=='x64'">net46</TargetFramework>
+        <TargetFramework Condition="'$(Platform)'=='x86'">net35</TargetFramework>
+        <AssemblyName Condition="'$(Configuration)'=='Plugin'">com.9thcore.plugins.scplus</AssemblyName>
+		<AssemblyName Condition="'$(Configuration)'=='Patcher'">com.9thcore.patchers.scplus</AssemblyName>
+        <Product>PIE:SC+</Product>
+        <Version>1.4.0</Version>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <LangVersion>latest</LangVersion>
+        <RestoreAdditionalProjectSources>
+            https://api.nuget.org/v3/index.json;
+            https://nuget.bepinex.dev/v3/index.json;
+            https://nuget.samboy.dev/v3/index.json
+        </RestoreAdditionalProjectSources>
+        <RootNamespace>SCPlus</RootNamespace>
+        <Configurations>Plugin;Patcher</Configurations>
+        <Platforms>x64;x86</Platforms>
+        <_HasReferenceToSystemRuntime>true</_HasReferenceToSystemRuntime>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all" />
+        <PackageReference Include="BepInEx.Core" Version="5.*" />
+        <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*" />
+    </ItemGroup>
+
+    <PropertyGroup Condition="'$(Platform)'=='x86'">
+        <DefineConstants>TRACE;NETCOREAPP1_1;USE_32_COMPAT</DefineConstants>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Reference Include="lib/lib64/*" Condition="'$(Platform)'=='x64'" />
+		<Reference Include="lib/lib32/*" Condition="'$(Platform)'=='x86'" />
+
+		<Compile Remove="patcher/**" Condition="'$(Configuration)'=='Plugin'" />
+		<Compile Remove="plugin/**;general/**" Condition="'$(Configuration)'=='Patcher'" />
+	</ItemGroup>
+</Project>
+

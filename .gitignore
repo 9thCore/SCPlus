@@ -3,5 +3,3 @@ bin
 lib/lib*/*.dll*
 obj
 copy*bat
-*.csproj
-*.sln
