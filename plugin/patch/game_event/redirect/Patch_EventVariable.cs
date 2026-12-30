@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 using SCPlus.general;
-using SCPlus.patch.variable;
+using SCPlus.plugin.func.variable;
 using System;
 
 namespace SCPlus.plugin.patch.game_event.redirect

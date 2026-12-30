@@ -1,5 +1,5 @@
 ﻿using HarmonyLib;
-using SCPlus.patch.lang;
+using SCPlus.plugin.func.lang;
 using System;
 using System.Collections;
 using System.Collections.Generic;

@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
-using SCPlus.patch.game_event;
-using SCPlus.patch.lang;
+using SCPlus.plugin.func.game_event.expand;
+using SCPlus.plugin.func.lang;
 
 namespace SCPlus.plugin.patch.game_event.expand_functionality
 {

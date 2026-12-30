@@ -1,5 +1,5 @@
 ﻿using HarmonyLib;
-using SCPlus.patch.tech.expand;
+using SCPlus.plugin.func.tech.expand;
 
 namespace SCPlus.plugin.patch.tech.expand_functionality
 {

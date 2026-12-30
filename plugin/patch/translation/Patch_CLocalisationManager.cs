@@ -1,5 +1,5 @@
 ﻿using HarmonyLib;
-using SCPlus.patch.lang;
+using SCPlus.plugin.func.lang;
 
 namespace SCPlus.plugin.patch.translation
 {

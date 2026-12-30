@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 using SCPlus.general;
-using SCPlus.patch.game_event.per_country;
+using SCPlus.plugin.func.game_event.per_country;
 
 namespace SCPlus.plugin.patch.game_event.per_country
 {

@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 using SCPlus.general;
-using SCPlus.patch.lang;
+using SCPlus.plugin.func.lang;
 using System;
 using UnityEngine;
 

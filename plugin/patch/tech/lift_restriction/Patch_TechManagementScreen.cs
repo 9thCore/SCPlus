@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
-using SCPlus.patch.hierarchy;
-using SCPlus.patch.lang;
+using SCPlus.plugin.func.game;
+using SCPlus.plugin.func.lang;
 using UnityEngine;
 
 namespace SCPlus.plugin.patch.tech.lift_restriction

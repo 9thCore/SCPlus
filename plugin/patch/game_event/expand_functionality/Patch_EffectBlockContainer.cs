@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 using SCPlus.general.access;
-using SCPlus.patch.game_event;
+using SCPlus.plugin.func.game_event.expand;
 using System;
 using System.Collections.Generic;
 using System.Linq;

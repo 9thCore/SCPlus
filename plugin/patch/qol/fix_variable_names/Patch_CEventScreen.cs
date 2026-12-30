@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
-using SCPlus.patch.game_event.patch_name;
-using SCPlus.patch.lang;
+using SCPlus.plugin.func.game_event.patch_name;
+using SCPlus.plugin.func.lang;
 
 namespace SCPlus.plugin.patch.qol.fix_variable_names
 {
