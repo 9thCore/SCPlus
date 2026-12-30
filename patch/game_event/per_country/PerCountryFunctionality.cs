@@ -1,8 +1,6 @@
-﻿using HarmonyLib;
-using SCPlus.patch.game;
+﻿using SCPlus.patch.game;
 using SCPlus.patch.hierarchy;
 using SCPlus.patch.lang;
-using SCPlus.plugin;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -158,19 +156,5 @@ namespace SCPlus.patch.game_event.per_country
         // lol
         internal static readonly string SUFFIX = $"InternalSubEvent ({LanguageRegister.SCPLUS_TRANSLATION_KEY})";
         internal static readonly Color PER_COUNTRY_EVENT_COLOR = new(0f, 0.9f, 0.9f);
-
-        [HarmonyPatch(typeof(CEventScreen), nameof(CEventScreen.Initialise))]
-        private static class Patch
-        {
-            private static void Postfix()
-            {
-                if (!Config.perCountryEventFunctionality.Value)
-                {
-                    return;
-                }
-
-                Register();
-            }
-        }
     }
 }

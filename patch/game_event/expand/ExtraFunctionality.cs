@@ -6,18 +6,18 @@ using SCPlus.patch.game_event.expand.tech_overlay;
 using SCPlus.patch.game_event.tech_overlay;
 using SCPlus.patch.hierarchy;
 using SCPlus.patch.lang;
-using SCPlus.plugin;
+using SCPlus.general;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using UnityEngine;
+using SCPlus.general.access;
 
 namespace SCPlus.patch.game_event
 {
     internal static partial class ExtraFunctionality
     {
-        private static void Register()
+        internal static void Register()
         {
             if (!SetterHelper.EventScreenExists()
                 || !HierarchyHelper.TryFindWithLogging(SetterHelper.eventScreen.transform, "Edit_Outcome_Tab", out var addOutcomeListRoot)
@@ -198,29 +198,17 @@ namespace SCPlus.patch.game_event
             return true;
         }
 
-        internal static string[] IDList(string data)
-        {
-            if (string.IsNullOrEmpty(data)) { return null; }
-            return [.. DataImporter.TechListFromString(data).Select(id => id.Trim())];
-        }
-
-        internal static string IDList(IEnumerable<string> data)
-        {
-            if (data == null) { return ""; }
-            return data.Join();
-        }
-
-        internal static string TwoPack(string a, string b) => $"{a}:{b}";
+        internal static string TwoPack(string a, string b) => Util.ListToString([a, b]);
         internal static bool TwoPack(string data, out string a, out string b)
         {
-            if (string.IsNullOrEmpty(data) || !data.Contains(":"))
+            var list = Util.StringToList(data);
+            if (list == null || list.Length < 2)
             {
-                a = null; b = null;
+                a = b = null;
                 return false;
             }
 
-            var l = data.Split(':');
-            a = l[0]; b = l[1];
+            a = list[0]; b = list[1];
             return true;
         }
 
@@ -242,121 +230,6 @@ namespace SCPlus.patch.game_event
             return false;
         }
 
-        private static bool TryPatch(EffectHandle handle, string id, HandleEditorOverlay overlay)
-        {
-            if (!handle.HasCurrent) return true;
-
-            if (handle.SyntaxTree.Type == id)
-            {
-                handle.Save();
-                handle.OpenEditor(overlay);
-                return false;
-            }
-
-            return true;
-        }
-
-        private static bool TryPatchOperator(EffectHandle handle, string id, HandleEditorOverlay overlay)
-        {
-            if (!handle.HasCurrent) return true;
-
-            if (handle.SyntaxTree.Type == "operator" && handle.SyntaxTree.Children.Count > 2
-                && handle.SyntaxTree.Children[2].Type == id)
-            {
-                handle.Save();
-                handle.OpenEditor(overlay);
-                return false;
-            }
-
-            return true;
-        }
-
-        private static bool TryPatch(EffectHandle handle, string id)
-        {
-            if (!handle.HasCurrent) return true;
-
-            if (handle.SyntaxTree.Type == id)
-            {
-                handle.ClickedDropdown();
-                return false;
-            }
-
-            return true;
-        }
-
-        private static bool TryPatch(EffectHandle handle, string id, Action<EffectHandle> callback)
-        {
-            if (!handle.HasCurrent) return true;
-
-            if (handle.SyntaxTree.Type == id)
-            {
-                callback(handle);
-                return false;
-            }
-
-            return true;
-        }
-
-        private static bool TryPatchSummaryList(EventNode node, string id, string prefix, ref string result)
-        {
-            if (node.Type != id) return true;
-
-            var list = IDList(node.Data);
-            string tag;
-
-            if (list == null || list.Length == 0)
-            {
-                tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_null");
-                result = CLocalisationManager.GetText(tag, ignoreErrors: true);
-                return false;
-            }
-
-            if (list.Length == 1)
-            {
-                tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_one");
-                result = string.Format(CLocalisationManager.GetText(tag, ignoreErrors: true), list[0]);
-                return false;
-            }
-
-            tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_multiple");
-            result = CLocalisationManager.GetText(tag, ignoreErrors: true);
-            return false;
-        }
-
-        private static bool TryPatchSummarySimple(EventNode node, string id, string prefix, ref string result)
-        {
-            if (node.Type != id) return true;
-
-            string tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary");
-            result = CLocalisationManager.GetText(tag, ignoreErrors: true);
-            return false;
-        }
-
-        private static bool TryPatchSummaryTwo(EventNode node, string id, string prefix, ref string result)
-        {
-            if (node.Type != id) return true;
-            string tag;
-
-            if (!TwoPack(node.Data, out var a, out var b))
-            {
-                tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_null");
-                result = CLocalisationManager.GetText(tag, ignoreErrors: true);
-                return false;
-            }
-
-            tag = LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, $"{prefix}_summary_two");
-            result = string.Format(CLocalisationManager.GetText(tag, ignoreErrors: true), a, b);
-            return false;
-        }
-
-        private static bool TryPatchSummaryOperator(SummaryPatch call, EventNode node, string id, string prefix, ref string result)
-        {
-            if (node.Type != "operator" || node.Children.Count < 3) return true;
-
-            var custom = node.Children[2];
-            return call(custom, id, prefix, ref result);
-        }
-
         internal static void OnConfigureEvolveTech(EffectHandle handle)
         {
             TabManager.instance.CloseAllTabMenus();
@@ -375,11 +248,20 @@ namespace SCPlus.patch.game_event
             evolveTechTrigger.list.SetActive(true);
         }
 
-        internal static EventNode EvolveRandomTech(IEnumerable<string> data) => new(EVOLVE_RANDOM_TECH_ID, IDList(data));
+        internal static void OnClickedEffectHandleDropdown(EffectHandle handle)
+        {
+            var container = handle.block.Container;
+            foreach (var toggleableTabItem in toggleableTabItems)
+            {
+                toggleableTabItem.TabItem.SetEnabled(toggleableTabItem.Status(container));
+            }
+        }
+
+        internal static EventNode EvolveRandomTech(IEnumerable<string> data) => new(EVOLVE_RANDOM_TECH_ID, Util.ListToString(data));
         internal static EventNode EvolveTech(string data) => new(EVOLVE_TECH_ID, data);
         internal static EventNode DevolveRandomTech() => new(DEVOLVE_RANDOM_TECH_ID);
-        internal static EventNode HideTech(IEnumerable<string> data) => new(HIDE_TECH_ID, IDList(data));
-        internal static EventNode LockTech(IEnumerable<string> data) => new(LOCK_TECH_ID, IDList(data));
+        internal static EventNode HideTech(IEnumerable<string> data) => new(HIDE_TECH_ID, Util.ListToString(data));
+        internal static EventNode LockTech(IEnumerable<string> data) => new(LOCK_TECH_ID, Util.ListToString(data));
         internal static EventNode TransferPopulation(string from, string to) => new(TRANSFER_POPULATION_ID, TwoPack(from, to));
 
         internal static readonly string EVOLVE_RANDOM_TECH_ID = "SCPLUS_evolve_random_tech";
@@ -390,266 +272,19 @@ namespace SCPlus.patch.game_event
         internal static readonly string TRANSFER_POPULATION_ID = "SCPLUS_transfer_population";
         internal const char NEGATIVE_TECH_PREFIX = '!';
 
-        private static bool IsModdedTree(this EventNode tree) => tree.Type != null && tree.Type.Contains("SCPLUS");
-        private static EventNode Effects(this EventNode tree) => tree.Find("effects", false);
+        internal static readonly IAccess<EventLockTech[]> padlock = IAccess<EventLockTech[]>.For(AccessTools.Field(typeof(DiseaseEffect), "padlockTech"));
+        internal static readonly IAccess<string> evolve = IAccess<string>.For(AccessTools.Field(typeof(DiseaseEffect), "evolveTech"));
 
-        private static CTechRandomOverlay mutateOverlay;
-        private static CTechLockOverlay hideOverlay;
-        private static CTechLockOverlay lockOverlay;
-        private static TriggerList evolveTechTrigger;
-        private static TransferPopulationEditorOverlay transferPopulationOverlay;
+        internal static bool IsModdedTree(this EventNode tree) => tree.Type != null && tree.Type.Contains("SCPLUS");
+        internal static EventNode Effects(this EventNode tree) => tree.Find("effects", false);
+
+        internal static CTechRandomOverlay mutateOverlay;
+        internal static CTechLockOverlay hideOverlay;
+        internal static CTechLockOverlay lockOverlay;
+        internal static TriggerList evolveTechTrigger;
+        internal static TransferPopulationEditorOverlay transferPopulationOverlay;
+
         private static readonly List<ToggleableTabItem> toggleableTabItems = [];
-
-        private static T With<T, F>(this T instance, IAccess<F> access, F value)
-        {
-            access.Set(instance, value);
-            return instance;
-        }
-
-        private static F Get<T, F>(this T instance, IAccess<F> access) => access.Get(instance);
-
-        private static readonly FieldAccess<EventLockTech[]> padlock = new(AccessTools.Field(typeof(DiseaseEffect), "padlockTech"));
-        private static readonly FieldAccess<string> evolve = new(AccessTools.Field(typeof(DiseaseEffect), "evolveTech"));
-
-        private interface IAccess<T>
-        {
-            public T Get(object instance);
-            public void Set(object instance, object value);
-        }
-        private record FieldAccess<T>(FieldInfo Field) : IAccess<T>
-        {
-            T IAccess<T>.Get(object instance) => (T) Field.GetValue(instance);
-            void IAccess<T>.Set(object instance, object value) => Field.SetValue(instance, value);
-        }
-
         private record ToggleableTabItem(TabItem TabItem, Func<BlockContainer, bool> Status);
-
-        private delegate bool SummaryPatch(EventNode node, string id, string prefix, ref string result);
-
-        [HarmonyPatch(typeof(CEventScreen), nameof(CEventScreen.Initialise))]
-        private static class Patch
-        {
-            private static void Postfix()
-            {
-                if (!Config.expandEventFunctionality.Value)
-                {
-                    return;
-                }
-
-                Register();
-            }
-        }
-
-        [HarmonyPatch]
-        private static class PatchMulti
-        {
-            [HarmonyPatch(typeof(EffectHandle))]
-            private static class Effect
-            {
-                [HarmonyPatch(nameof(ClickedDropdown)), HarmonyPostfix]
-                private static void ClickedDropdown(EffectHandle __instance)
-                {
-                    var container = __instance.block.Container;
-                    foreach (var toggleableTabItem in toggleableTabItems)
-                    {
-                        toggleableTabItem.TabItem.SetEnabled(toggleableTabItem.Status(container));
-                    }
-                }
-            }
-
-            [HarmonyPatch(typeof(EventNode))]
-            private static class Node
-            {
-                [HarmonyPatch(nameof(EventNode.Summary)), HarmonyPrefix]
-                private static bool Summary(EventNode __instance, ref string __result)
-                    => TryPatchSummaryList(__instance, EVOLVE_RANDOM_TECH_ID, "evolve_random_tech", ref __result)
-                    && TryPatchSummaryList(__instance, EVOLVE_TECH_ID, "evolve_tech", ref __result)
-                    && TryPatchSummarySimple(__instance, DEVOLVE_RANDOM_TECH_ID, "devolve_random_tech", ref __result)
-                    && TryPatchSummaryList(__instance, HIDE_TECH_ID, "hide_tech", ref __result)
-                    && TryPatchSummaryList(__instance, LOCK_TECH_ID, "lock_tech", ref __result)
-                    && TryPatchSummaryOperator(TryPatchSummaryTwo, __instance, TRANSFER_POPULATION_ID, "transfer_population", ref __result);
-
-                [HarmonyPatch(nameof(EventNode.IsNull), MethodType.Getter), HarmonyPrefix]
-                private static bool IsNull(EventNode __instance, ref bool __result)
-                {
-                    if (__instance.Type == DEVOLVE_RANDOM_TECH_ID)
-                    {
-                        __result = true;
-                        return false;
-                    }
-
-                    return true;
-                }
-            }
-
-            [HarmonyPatch(typeof(EffectHandle))]
-            private static class Handle
-            {
-                [HarmonyPatch(nameof(EffectHandle.ClickedEditCurrent)), HarmonyPrefix]
-                private static bool ClickedEditCurrent(EffectHandle __instance)
-                    => TryPatch(__instance, EVOLVE_RANDOM_TECH_ID, mutateOverlay)
-                    && TryPatch(__instance, EVOLVE_TECH_ID, OnConfigureEvolveTech)
-                    && TryPatch(__instance, DEVOLVE_RANDOM_TECH_ID)
-                    && TryPatch(__instance, HIDE_TECH_ID, hideOverlay)
-                    && TryPatch(__instance, LOCK_TECH_ID, lockOverlay)
-                    && TryPatchOperator(__instance, TRANSFER_POPULATION_ID, transferPopulationOverlay);
-
-                [HarmonyPatch(nameof(EffectHandle.XMLFromTree)), HarmonyPrefix]
-                private static void XMLFromTree(ref EventNode tree)
-                {
-                    if (tree.IsModdedTree())
-                    {
-                        tree = EventNode.Null;
-                    }
-                }
-            }
-
-            [HarmonyPatch(typeof(EffectBlockContainer))]
-            private static class EffectBlock
-            {
-                [HarmonyPatch(nameof(TreeFromXML)), HarmonyPostfix]
-                private static void TreeFromXML(EventOutcome outcome, ref EventNode __result)
-                {
-                    if (outcome.diseaseEffect == null) return;
-
-                    var effect = outcome.diseaseEffect;
-
-                    if (effect.evolveRandomTech)
-                    {
-                        __result.Children.Add(EvolveRandomTech(effect.randomTech));
-                    }
-                    if (effect.deEvolveRandomTech)
-                    {
-                        __result.Children.Add(DevolveRandomTech());
-                    }
-                    if (effect.eventLockTech != null)
-                    {
-                        __result.Children.Add(HideTech(effect.eventLockTech.Select(FromEventLock)));
-                    }
-                    if (effect.Get(padlock) != null)
-                    {
-                        __result.Children.Add(LockTech(effect.Get(padlock).Select(FromEventLock)));
-                    }
-                    if (effect.Get(evolve) != null)
-                    {
-                        __result.Children.Add(EvolveTech(effect.Get(evolve)));
-                    }
-                }
-            }
-
-            [HarmonyPatch(typeof(OutcomeExpressionEditorOverlay))]
-            private static class OutcomeExpressionEditor
-            {
-                [HarmonyPatch(nameof(TreeFromXML)), HarmonyPostfix]
-                private static void TreeFromXML(ParameterEffect effect, ref EventNode __result)
-                {
-                    if (__result.IsNull) return;
-
-                    if (!string.IsNullOrEmpty(effect.popFromString) && !string.IsNullOrEmpty(effect.popToString))
-                    {
-                        __result.Children.Add(TransferPopulation(effect.popFromString, effect.popToString));
-                    }
-                }
-
-                [HarmonyPatch(nameof(XMLFromTree)), HarmonyPostfix]
-                private static void XMLFromTree(EventNode tree, ref ParameterEffect __result)
-                {
-                    if (tree.Children.Count == 3)
-                    {
-                        var node = tree.Children[2];
-
-                        if (node.Type == TRANSFER_POPULATION_ID && TwoPack(node.Data, out var from, out var to))
-                        {
-                            __result.target = EReflectionTarget.LOCALDISEASE;
-                            __result.op = ParameterEffect.EOperator.SET;
-                            __result.popFromString = from;
-                            __result.popToString = to;
-
-                            if (__result.parameters == null || __result.parameters.Length < 1)
-                            {
-                                __result.parameters = [ExpressionEditorSubpanel.XMLFromTree(tree.Children[1])];
-                            }
-                        }
-                    }
-                }
-            }
-
-            [HarmonyPatch(typeof(OutcomeBlock))]
-            private static class Outcome
-            {
-                [HarmonyPatch(nameof(XMLFromTree)), HarmonyPostfix]
-                private static void XMLFromTree(EventNode tree, List<EventOutcome> __result)
-                {
-                    if (__result == null || __result.Count == 0) return;
-                    Apply(tree, __result[0]);
-                }
-
-                private static void Apply(EventNode tree, EventOutcome outcome)
-                {
-                    if (outcome == null) return;
-
-                    var effects = tree.Effects();
-                    if (effects == null) return;
-
-                    var diseaseEffect = outcome.diseaseEffect ?? new() { parameterEffects = [] };
-
-                    bool anyApply = false;
-                    foreach (var effect in effects.Children)
-                    {
-                        if (effect.Type == EVOLVE_RANDOM_TECH_ID)
-                        {
-                            diseaseEffect.evolveRandomTech = true;
-                            diseaseEffect.randomTech = Concat(diseaseEffect.randomTech, IDList(effect.Data));
-                            anyApply = true;
-                        }
-                        else if (effect.Type == DEVOLVE_RANDOM_TECH_ID)
-                        {
-                            diseaseEffect.deEvolveRandomTech = true;
-                            anyApply = true;
-                        }
-                        else if (effect.Type == HIDE_TECH_ID)
-                        {
-                            diseaseEffect.eventLockTech = Concat(diseaseEffect.eventLockTech, [.. IDList(effect.Data).Select(AsEventLock)]);
-                            anyApply = true;
-                        }
-                        else if (effect.Type == LOCK_TECH_ID)
-                        {
-                            diseaseEffect = ConcatWith(diseaseEffect, padlock, [.. IDList(effect.Data).Select(AsEventLock)]);
-                            anyApply = true;
-                        }
-                        else if (effect.Type == EVOLVE_TECH_ID)
-                        {
-                            diseaseEffect = diseaseEffect.With(evolve, effect.Data);
-                            anyApply = true;
-                        }
-                    }
-
-                    if (!anyApply) return;
-
-                    outcome.diseaseEffect = diseaseEffect;
-                    
-                    if (outcome.localEffect != null && outcome.localEffect.parameterEffects != null)
-                    {
-                        outcome.localEffect.parameterEffects = [.. outcome.localEffect.parameterEffects
-                            .Where(effect => effect.fieldName != null)];
-
-                        if (outcome.localEffect.parameterEffects.Length == 0)
-                        {
-                            outcome.localEffect = null;
-                        }
-                    }
-                }
-
-                private static T[] Concat<T>(T[] data, T[] extra)
-                {
-                    return [.. (data ?? []).Concat(extra)];
-                }
-
-                private static DiseaseEffect ConcatWith<F>(DiseaseEffect instance, IAccess<F[]> accessor, F[] extra)
-                {
-                    return instance.With(accessor, Concat(instance.Get(accessor), extra));
-                }
-            }
-        }
     }
 }

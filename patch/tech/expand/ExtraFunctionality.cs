@@ -1,10 +1,9 @@
-﻿using HarmonyLib;
-using SCPlus.patch.game;
+﻿using SCPlus.patch.game;
 using SCPlus.patch.game_event;
 using SCPlus.patch.hierarchy;
 using SCPlus.patch.lang;
 using SCPlus.patch.tech.expand.tech_overlay;
-using SCPlus.plugin;
+using SCPlus.general;
 using System;
 using UnityEngine;
 
@@ -12,7 +11,7 @@ namespace SCPlus.patch.tech.expand
 {
     internal partial class ExtraFunctionality
     {
-        private static void Register(TechManagementScreen screen)
+        internal static void Register(TechManagementScreen screen)
         {
             if (!HierarchyHelper.TryFindWithLogging(screen.transform, "Anchor Right", out Transform anchor)
                 || !HierarchyHelper.TryFindWithLogging(anchor, "Bottom", out Transform bottom)
@@ -168,19 +167,5 @@ namespace SCPlus.patch.tech.expand
         // Presumably, this should be high enough to where there arent issues LOL
         private static int toggleGroup = 10000000;
         private static readonly Vector3 BUTTON_POSITION = new(1600f, 0f, 0f);
-
-        [HarmonyPatch(typeof(TechManagementScreen), nameof(TechManagementScreen.Initialise))]
-        private static class Patch
-        {
-            private static void Prefix(TechManagementScreen __instance)
-            {
-                if (!Config.expandTraitFunctionality.Value)
-                {
-                    return;
-                }
-
-                Register(__instance);
-            }
-        }
     }
 }

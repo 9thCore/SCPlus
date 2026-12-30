@@ -1,8 +1,4 @@
-﻿using HarmonyLib;
-using SCPlus.patch.lang;
-using SCPlus.plugin;
-
-namespace SCPlus.patch.game_event.patch_name
+﻿namespace SCPlus.patch.game_event.patch_name
 {
     internal static class VariableNamePatcher
     {
@@ -33,21 +29,6 @@ namespace SCPlus.patch.game_event.patch_name
 
             variable.variableString = title;
             variable.tooltip = tooltip;
-        }
-
-        [HarmonyPatch(typeof(CEventScreen), nameof(CEventScreen.Initialise))]
-        private static class Patch
-        {
-            private static void Postfix()
-            {
-                if (!Config.patchVariableName.Value)
-                {
-                    return;
-                }
-
-                Register();
-                LanguageRegister.InitSuffixes();
-            }
         }
     }
 }

@@ -2,6 +2,7 @@
 using SCPlus.patch.hierarchy;
 using System.Collections.Generic;
 using System.Linq;
+using SCPlus.general;
 
 namespace SCPlus.patch.game_event
 {
@@ -30,7 +31,7 @@ namespace SCPlus.patch.game_event
                 }
 
                 var node = BlankTree;
-                var ids = ExtraFunctionality.IDList(value.Data);
+                var ids = Util.StringToList(value.Data);
                 var positiveIDs = ids.Where(id => !ExtraFunctionality.IsNegativeID(id));
                 var negativeIDs = ids.Where(ExtraFunctionality.IsNegativeID);
                 node.Children[0].Children = [.. positiveIDs.Select(AsEventNode)];

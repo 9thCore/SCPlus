@@ -1,4 +1,4 @@
-﻿using SCPlus.plugin;
+﻿using SCPlus.general;
 
 namespace SCPlus.patch.lang.localization
 {
@@ -434,7 +434,7 @@ namespace SCPlus.patch.lang.localization
 
             LanguageRegister.RegisterLine(
                 LANGUAGE,
-                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "transfer_population_summary_two"),
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "transfer_population_summary_multiple"),
                 $"{LanguageRegister.SCPLUS_PREFIX} {{0}} -> {{1}}");
 
             LanguageRegister.RegisterLine(

@@ -9,7 +9,9 @@ using MelonLoader;
 using HarmonyLib;
 using SCPlus.patch.lang;
 using SCPlus.patch.variable;
+using SCPlus.plugin.patch;
 using System;
+using System.Linq;
 using UnityEngine;
 
 #if (MELON_LOADER)
@@ -25,6 +27,11 @@ public class Plugin : BaseUnityPlugin
 {
     internal static new ManualLogSource Logger;
     internal static readonly Harmony harmony = new(MyPluginInfo.PLUGIN_GUID);
+
+    public static void LogDebug(object message)
+    {
+        Logger.LogDebug(message);
+    }
 
     public static void LogInfo(object message)
     {
@@ -62,9 +69,19 @@ public class Plugin : BaseUnityPlugin
 
         // Plugin startup logic
         Logger.LogInfo($"Plugin {MyPluginInfo.PLUGIN_GUID} is starting loading...");
-        plugin.Config.Awake();
+        general.Config.Awake();
 
-        harmony.PatchAll();
+        // Find patch handlers and apply the patches
+        var baseType = typeof(BasePatchHandler);
+        foreach (var type in baseType.Assembly.GetTypes().Where(type => type.IsSubclassOf(baseType) && !type.IsAbstract))
+        {
+            var property = AccessTools.PropertyGetter(type, "Instance");
+            if (property != null)
+            {
+                (property.Invoke(null, []) as BasePatchHandler)?.Patch(harmony);
+            }
+        }
+
         VariableRegister.Awake();
         VariableUnrestrict.RemoveDiseaseTypes();
         VariableUnrestrict.WidenAccessibility();

@@ -1,4 +1,4 @@
-﻿using SCPlus.plugin;
+﻿using SCPlus.general;
 using System;
 using System.Collections.Generic;
 

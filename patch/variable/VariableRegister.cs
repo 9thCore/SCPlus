@@ -1,4 +1,4 @@
-﻿using SCPlus.plugin;
+﻿using SCPlus.general;
 using static SCPlus.patch.variable.VariableBuilder;
 
 namespace SCPlus.patch.variable

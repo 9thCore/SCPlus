@@ -1,5 +1,5 @@
 ﻿using SCPlus.patch.lang;
-using SCPlus.plugin;
+using SCPlus.general;
 using System;
 using System.Collections.Generic;
 using System.Linq;

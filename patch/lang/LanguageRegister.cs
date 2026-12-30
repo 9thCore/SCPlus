@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 using SCPlus.patch.variable;
-using SCPlus.plugin;
+using SCPlus.general;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -329,18 +329,6 @@ namespace SCPlus.patch.lang
 #else
             UnityEngine.Debug.unityLogger.logEnabled = true;
 #endif
-        }
-
-        [HarmonyPatch(typeof(CLocalisationManager), nameof(CLocalisationManager.InitialiseLanguage))]
-        private static class Patch
-        {
-            private static void Postfix(string languageName)
-            {
-                Init(languageName);
-                // i dont remember what these do ??
-                // FillWidenAccess(languageName);
-                // FillDescribeVariableTypes(languageName);
-            }
         }
 
         internal enum LocalizationKey
