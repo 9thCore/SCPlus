@@ -58,6 +58,11 @@ namespace SCPlus.plugin.patch.game_event.expand_functionality
                         diseaseEffect = diseaseEffect.With(ExtraFunctionality.evolve, effect.Data);
                         anyApply = true;
                     }
+                    else if (effect.Type == ExtraFunctionality.AA_MAKE_AVAILABLE_ID)
+                    {
+                        diseaseEffect = diseaseEffect.With(ExtraFunctionality.aaMakeAvailable, effect.Data);
+                        anyApply = true;
+                    }
                 }
 
                 if (!anyApply) return;

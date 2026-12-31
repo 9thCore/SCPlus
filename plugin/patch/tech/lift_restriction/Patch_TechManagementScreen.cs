@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using SCPlus.general;
 using SCPlus.plugin.func.game;
 using SCPlus.plugin.func.lang;
 using UnityEngine;
@@ -48,8 +49,7 @@ namespace SCPlus.plugin.patch.tech.lift_restriction
 
                     var setter = new_dropdown.GetComponent<StringListSetter>();
                     setter.list.Clear();
-                    setter.list.AddElement("UI_None", value: "0");
-                    setter.list.CreateNameListFromEnum(typeof(SCPlus_AbilityTypeDummy), "SCPlus_UI_AA_");
+                    setter.list.SetAA(noneValue: "0");
                     __instance.variableSetters.Add(setter);
                     setter.enabled = true;
 

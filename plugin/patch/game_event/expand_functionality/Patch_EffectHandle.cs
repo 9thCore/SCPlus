@@ -15,7 +15,8 @@ namespace SCPlus.plugin.patch.game_event.expand_functionality
                     && TryPatch(__instance, ExtraFunctionality.DEVOLVE_RANDOM_TECH_ID)
                     && TryPatch(__instance, ExtraFunctionality.HIDE_TECH_ID, ExtraFunctionality.hideOverlay)
                     && TryPatch(__instance, ExtraFunctionality.LOCK_TECH_ID, ExtraFunctionality.lockOverlay)
-                    && TryPatchOperator(__instance, ExtraFunctionality.TRANSFER_POPULATION_ID, ExtraFunctionality.transferPopulationOverlay);
+                    && TryPatchOperator(__instance, ExtraFunctionality.TRANSFER_POPULATION_ID, ExtraFunctionality.transferPopulationOverlay)
+                    && TryPatch(__instance, ExtraFunctionality.AA_MAKE_AVAILABLE_ID, ExtraFunctionality.OnConfigureAAMakeAvailable);
         }
 
         [HarmonyPatch(typeof(EffectHandle), nameof(ClickedDropdown))]

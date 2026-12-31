@@ -13,7 +13,9 @@ namespace SCPlus.patcher.impl
             new PropertyPatchDefinition.Identity("padlockTech", Module.GetType(nameof(EventLockTech)).MakeArrayType())
             .WithXMLElementAttribute("PadlockTech"),
             new PropertyPatchDefinition.Identity("evolveTech", Module.TypeSystem.String)
-            .WithXMLElementAttribute("EvolveTech")
+            .WithXMLElementAttribute("EvolveTech"),
+            new PropertyPatchDefinition.Identity("aaMakeAvailable", Module.TypeSystem.String)
+            .WithXMLElementAttribute("AAMakeAvailable")
             ];
     }
 }

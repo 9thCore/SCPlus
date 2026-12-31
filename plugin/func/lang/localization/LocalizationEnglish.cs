@@ -503,6 +503,21 @@ namespace SCPlus.plugin.func.lang.localization
                 LANGUAGE,
                 LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "population_healthy_susceptible"),
                 $"{LanguageRegister.SCPLUS_PREFIX} Healthy (Susceptible)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "aa_make_available"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Activate Ability");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "aa_make_available_summary_null"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Activate Ability (None)");
+
+            LanguageRegister.RegisterLine(
+                LANGUAGE,
+                LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.ExtraFunc, "aa_make_available_summary_one"),
+                $"{LanguageRegister.SCPLUS_PREFIX} Activate Ability ({{0}})");
         }
 
         internal static void PerCountryTranslations()

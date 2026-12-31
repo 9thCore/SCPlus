@@ -40,6 +40,10 @@ namespace SCPlus.plugin.patch.game_event.expand_functionality
                 {
                     __result.Children.Add(ExtraFunctionality.EvolveTech(effect.Get(ExtraFunctionality.evolve)));
                 }
+                if (effect.Get(ExtraFunctionality.aaMakeAvailable) != null)
+                {
+                    __result.Children.Add(ExtraFunctionality.AAMakeAvailable(effect.Get(ExtraFunctionality.aaMakeAvailable)));
+                }
             }
         }
     }

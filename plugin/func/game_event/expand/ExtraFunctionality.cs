@@ -79,6 +79,22 @@ namespace SCPlus.plugin.func.game_event.expand
             {
                 Plugin.LogWarning("Could not create population transfer outcome type");
             }
+
+            if (TryCreateDelegateOutcomeButton(template, menu, table2, stretch, "aa_make_available", handle =>
+            {
+                handle.Save();
+                handle.SyntaxTree = AAMakeAvailable("");
+                OnConfigureAAMakeAvailable(handle);
+            }, [EVOLVE_TECH_ID], out _))
+            {
+                aaMakeAvailableTrigger = SetterHelper.CreateDropdownLessTriggerList(SetterHelper.eventScreen.transform);
+                aaMakeAvailableTrigger.name = "SCPLUS_AAMakeAvailableTriggerList";
+                aaMakeAvailableTrigger.list.transform.localPosition = new Vector3(1.3f, 33f, 0f);
+            }
+            else
+            {
+                Plugin.LogWarning("Could not create active ability outcome type");
+            }
         }
 
         private static bool TryCreateOverlayOutcomeButton(GameObject template, ExpressionMenu menu, UITable table, UIStretchMultiple stretch,
@@ -245,6 +261,24 @@ namespace SCPlus.plugin.func.game_event.expand
             evolveTechTrigger.list.SetActive(true);
         }
 
+        internal static void OnConfigureAAMakeAvailable(EffectHandle handle)
+        {
+            TabManager.instance.CloseAllTabMenus();
+
+            aaMakeAvailableTrigger.transform.position = handle.menuAnchor.position;
+
+            aaMakeAvailableTrigger.list.SetAA();
+            aaMakeAvailableTrigger.list.DisableElements([handle.SyntaxTree.Data]);
+            aaMakeAvailableTrigger.onSelect = (id, _) =>
+            {
+                handle.Save();
+                handle.SyntaxTree = AAMakeAvailable(id);
+            };
+
+            UICamera.currentDropdown = aaMakeAvailableTrigger.list;
+            aaMakeAvailableTrigger.list.SetActive(true);
+        }
+
         internal static void OnClickedEffectHandleDropdown(EffectHandle handle)
         {
             var container = handle.block.Container;
@@ -260,6 +294,7 @@ namespace SCPlus.plugin.func.game_event.expand
         internal static EventNode HideTech(IEnumerable<string> data) => new(HIDE_TECH_ID, Util.ListToString(data));
         internal static EventNode LockTech(IEnumerable<string> data) => new(LOCK_TECH_ID, Util.ListToString(data));
         internal static EventNode TransferPopulation(string from, string to) => new(TRANSFER_POPULATION_ID, TwoPack(from, to));
+        internal static EventNode AAMakeAvailable(string aa) => new(AA_MAKE_AVAILABLE_ID, aa);
 
         internal static readonly string EVOLVE_RANDOM_TECH_ID = "SCPLUS_evolve_random_tech";
         internal static readonly string EVOLVE_TECH_ID = "SCPLUS_evolve_tech";
@@ -267,10 +302,12 @@ namespace SCPlus.plugin.func.game_event.expand
         internal static readonly string HIDE_TECH_ID = "SCPLUS_hide_tech";
         internal static readonly string LOCK_TECH_ID = "SCPLUS_lock_tech";
         internal static readonly string TRANSFER_POPULATION_ID = "SCPLUS_transfer_population";
+        internal static readonly string AA_MAKE_AVAILABLE_ID = "SCPLUS_aa_make_available";
         internal const char NEGATIVE_TECH_PREFIX = '!';
 
         internal static readonly IAccess<DiseaseEffect, EventLockTech[]> padlock = IAccess<DiseaseEffect, EventLockTech[]>.Property("padlockTech");
         internal static readonly IAccess<DiseaseEffect, string> evolve = IAccess<DiseaseEffect, string>.Property("evolveTech");
+        internal static readonly IAccess<DiseaseEffect, string> aaMakeAvailable = IAccess<DiseaseEffect, string>.Property("aaMakeAvailable");
 
         internal static bool IsModdedTree(this EventNode tree) => tree.Type != null && tree.Type.Contains("SCPLUS");
         internal static EventNode Effects(this EventNode tree) => tree.Find("effects", false);
@@ -279,6 +316,7 @@ namespace SCPlus.plugin.func.game_event.expand
         internal static CTechLockOverlay hideOverlay;
         internal static CTechLockOverlay lockOverlay;
         internal static TriggerList evolveTechTrigger;
+        internal static TriggerList aaMakeAvailableTrigger;
         internal static TransferPopulationEditorOverlay transferPopulationOverlay;
 
         private static readonly List<ToggleableTabItem> toggleableTabItems = [];

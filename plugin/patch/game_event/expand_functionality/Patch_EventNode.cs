@@ -15,7 +15,8 @@ namespace SCPlus.plugin.patch.game_event.expand_functionality
                 && TryPatchSummarySimple(__instance, ExtraFunctionality.DEVOLVE_RANDOM_TECH_ID, "devolve_random_tech", ref __result)
                 && TryPatchSummaryList(__instance, ExtraFunctionality.HIDE_TECH_ID, "hide_tech", ref __result)
                 && TryPatchSummaryList(__instance, ExtraFunctionality.LOCK_TECH_ID, "lock_tech", ref __result)
-                && TryPatchSummaryOperator(TryPatchSummaryList, __instance, ExtraFunctionality.TRANSFER_POPULATION_ID, "transfer_population", ref __result);
+                && TryPatchSummaryOperator(TryPatchSummaryList, __instance, ExtraFunctionality.TRANSFER_POPULATION_ID, "transfer_population", ref __result)
+                && TryPatchSummaryList(__instance, ExtraFunctionality.AA_MAKE_AVAILABLE_ID, "aa_make_available", ref __result);
         }
 
         [HarmonyPatch(typeof(EventNode), nameof(EventNode.IsNull), MethodType.Getter)]

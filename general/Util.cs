@@ -41,6 +41,24 @@ namespace SCPlus.general
             }
         }
 
+        internal static void SetAA(this UIDropdownPopupList dropdown, string noneValue = null, Func<SCPlus_AbilityTypeDummy, bool> validator = null)
+        {
+            var abilities = validator != null ? Abilities.Where(validator) : Abilities;
+
+            dropdown.Clear();
+            dropdown.contents.Clear();
+
+            if (noneValue != null)
+            {
+                dropdown.AddElement(CLocalisationManager.GetText("UI_None"), value: noneValue);
+            }
+
+            foreach (var ability in abilities)
+            {
+                dropdown.AddElement(CLocalisationManager.GetText($"SCPlus_UI_AA_{ability}", ignoreErrors: true), value: ability.ToString());
+            }
+        }
+
         internal static TEnum[] GetValues<TEnum>() where TEnum : Enum
         {
             return [.. typeof(TEnum)
@@ -100,5 +118,6 @@ namespace SCPlus.general
         private static Disease CurrentDisease => ScenarioCreatorAPI.Instance.CurrentDisease;
         private static IEnumerable<Technology> Technologies =>
             CurrentDisease != null ? CurrentDisease.technologies : ScenarioCreatorAPI.Instance.allTechs.Values;
+        private static IEnumerable<SCPlus_AbilityTypeDummy> Abilities => GetValues<SCPlus_AbilityTypeDummy>();
     }
 }
