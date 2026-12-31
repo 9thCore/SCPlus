@@ -3,8 +3,8 @@
     <PropertyGroup>
         <TargetFramework Condition="'$(Platform)'=='x64'">net46</TargetFramework>
         <TargetFramework Condition="'$(Platform)'=='x86'">net35</TargetFramework>
-        <AssemblyName Condition="'$(Configuration)'=='Plugin'">com.9thcore.plugins.scplus</AssemblyName>
-		<AssemblyName Condition="'$(Configuration)'=='Patcher'">com.9thcore.patchers.scplus</AssemblyName>
+        <AssemblyName Condition="'$(Configuration)'=='Plugin'">SCPlus</AssemblyName>
+		<AssemblyName Condition="'$(Configuration)'=='Patcher'">SCPlus_patcher</AssemblyName>
         <Product>PIE:SC+</Product>
         <Version>1.4.0</Version>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -12,7 +12,7 @@
         <RestoreAdditionalProjectSources>
             https://api.nuget.org/v3/index.json;
             https://nuget.bepinex.dev/v3/index.json;
-            https://nuget.samboy.dev/v3/index.json
+            <!-- https://nuget.samboy.dev/v3/index.json -->
         </RestoreAdditionalProjectSources>
         <RootNamespace>SCPlus</RootNamespace>
         <Configurations>Plugin;Patcher</Configurations>
@@ -37,5 +37,54 @@
 		<Compile Remove="patcher/**" Condition="'$(Configuration)'=='Plugin'" />
 		<Compile Remove="plugin/**;general/**" Condition="'$(Configuration)'=='Patcher'" />
 	</ItemGroup>
+
+	<!-- Common -->
+	<PropertyGroup>
+		<BepInExRoot>BepInEx</BepInExRoot>
+		
+		<BepInExPlugins>plugins</BepInExPlugins>
+		<PluginDir>SCPlus</PluginDir>
+		
+		<BepInExPatchers>patchers</BepInExPatchers>
+		<PatcherDir>SCPlus</PatcherDir>
+
+		<PluginFullDir>$([System.IO.Path]::Combine($(BepInExRoot),$(BepInExPlugins),$(PluginDir)))</PluginFullDir>
+		<PatcherFullDir>$([System.IO.Path]::Combine($(BepInExRoot),$(BepInExPatchers),$(PatcherDir)))</PatcherFullDir>
+	</PropertyGroup>
+
+	<!-- Prepare the release into the release directory. See release/README.md for more information -->
+	<Target Name="PrepareRelease" AfterTargets="PostBuildEvent">
+		<PropertyGroup>
+			<ReleasePath>release</ReleasePath>
+			<ZipRoot>zip</ZipRoot>
+
+			<ZipStart>$([System.IO.Path]::Combine($(ReleasePath),$(ZipRoot)))</ZipStart>
+			<ZipName>BepInEx - $(ProjectName) v$(Version) $(Platform).zip</ZipName>
+			<ZipPath>$([System.IO.Path]::Combine($(ReleasePath),$(ZipName)))</ZipPath>
+
+			<PluginReleaseDir>$([System.IO.Path]::Combine($(ReleasePath),$(ZipRoot),$(PluginFullDir)))</PluginReleaseDir>
+			<PatcherReleaseDir>$([System.IO.Path]::Combine($(ReleasePath),$(ZipRoot),$(PatcherFullDir)))</PatcherReleaseDir>
+		</PropertyGroup>
+
+		<MakeDir Directories="$(PluginReleaseDir);$(PatcherReleaseDir)" />
+
+		<Copy SourceFiles="$(OutDir)\$(AssemblyName).dll" DestinationFolder="$(PluginReleaseDir)" Condition="'$(Configuration)'=='Plugin'" />
+		<Copy SourceFiles="$(OutDir)\$(AssemblyName).dll" DestinationFolder="$(PatcherReleaseDir)" Condition="'$(Configuration)'=='Patcher'" />
+
+		<ZipDirectory SourceDirectory="$(ZipStart)" DestinationFile="$(ZipPath)" Overwrite="true" />
+	</Target>
+
+	<!-- Copy the just-built assembly to the BepInEx location -->
+	<Target Name="CopyToGameDir" AfterTargets="PostBuildEvent" DependsOnTargets="PrepareRelease">
+		<PropertyGroup>
+			<!-- PLAGUEINC_SC_PATH is an environment variable pointing to the Scenario Creator's root (executable's location) -->
+
+			<PluginGameRoot>$([System.IO.Path]::Combine($(PLAGUEINC_SC_PATH),$(PluginFullDir)))</PluginGameRoot>
+			<PatcherGameRoot>$([System.IO.Path]::Combine($(PLAGUEINC_SC_PATH),$(PatcherFullDir)))</PatcherGameRoot>
+		</PropertyGroup>
+		
+		<Copy SourceFiles="$(OutDir)\$(AssemblyName).dll" DestinationFolder="$(PluginGameRoot)" Condition="'$(Configuration)'=='Plugin'" />
+		<Copy SourceFiles="$(OutDir)\$(AssemblyName).dll" DestinationFolder="$(PatcherGameRoot)" Condition="'$(Configuration)'=='Patcher'" />
+	</Target>
 </Project>
 
