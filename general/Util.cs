@@ -20,7 +20,7 @@ namespace SCPlus.general
         internal static string ListToString(IEnumerable<string> data)
         {
             if (data == null) { return ""; }
-            return data.Join();
+            return data.Join(delimiter: ",");
         }
 
         internal static void SetTech(this UIDropdownPopupList dropdown, bool includeNone = false, Func<Technology, bool> validator = null)

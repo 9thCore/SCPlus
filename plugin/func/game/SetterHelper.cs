@@ -154,6 +154,12 @@ namespace SCPlus.plugin.func.game
             return setter.gameObject;
         }
 
+        internal static GameObject CreateStringSetter<T>(UITable uiTable, T setterTemplate, LanguageRegister.LocalizationKey key, string internalName, string variable, bool eventVariable = true) where T : StringSetter
+        {
+            CreateSetter(uiTable, setterTemplate, key, internalName, variable, out T setter, eventVariable);
+            return setter.gameObject;
+        }
+
         internal static GameObject CreateCustomListSetter<T>(UITable uITable, T setterTemplate, LanguageRegister.LocalizationKey key, string internalName, string variable, ListSetterElement[] elements, Func<object, object> redirectorFunc, bool eventVariable = true) where T : ListSetter
         {
             return Redirect(CreateListSetter(uITable, setterTemplate, key, internalName, variable, elements, out T setter, eventVariable), redirectorFunc);

@@ -188,6 +188,13 @@ namespace SCPlus.plugin.func.lang
             RegisterLine(language, GetSetterHelpLocalizationTag(key, internalName), help);
         }
 
+        internal static void RegisterStringSetter(string language, LocalizationKey key, string internalName, string name, string help, string guide)
+        {
+            RegisterLine(language, GetSetterLocalizationTag(key, internalName), name);
+            RegisterLine(language, GetSetterHelpLocalizationTag(key, internalName), help);
+            RegisterLine(language, GetSetterGuideLocalizationTag(key, internalName), guide);
+        }
+
         internal static void RegisterTechScreen(string language, LocalizationKey key, string suffix, string overlayTitle, TechScreenListTranslations positive = null, TechScreenListTranslations negative = null)
         {
             RegisterLine(language, GetLocalizationTag(key, $"TechScreen_{suffix}"), overlayTitle);
@@ -245,6 +252,11 @@ namespace SCPlus.plugin.func.lang
         internal static string GetSetterHelpLocalizationTag(LocalizationKey key, string suffix)
         {
             return GetSetterLocalizationTag(key, $"{suffix}_Help");
+        }
+
+        internal static string GetSetterGuideLocalizationTag(LocalizationKey key, string suffix)
+        {
+            return GetSetterLocalizationTag(key, $"{suffix}_Guide");
         }
 
         internal static string GetSetterLocalizationTag(LocalizationKey key, string suffix)

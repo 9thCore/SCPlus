@@ -1,10 +1,11 @@
 ﻿using SCPlus.general;
-using System;
-using UnityEngine;
+using SCPlus.general.access;
 using SCPlus.plugin.func.game;
 using SCPlus.plugin.func.game_event.expand.tech_overlay;
 using SCPlus.plugin.func.lang;
 using SCPlus.plugin.func.tech.expand.tech_overlay;
+using System;
+using UnityEngine;
 
 namespace SCPlus.plugin.func.tech.expand
 {
@@ -21,6 +22,7 @@ namespace SCPlus.plugin.func.tech.expand
                 || !HierarchyHelper.TryFindComponentWithLogging(techTreeHeader, out UIToggledObjects techTreeHeaderToggle)
                 || !HierarchyHelper.TryFindWithLogging(bottomTable, "40_Advanced_Settings_Header", out Transform advancedSettingsHeader)
                 || !HierarchyHelper.TryFindComponentWithLogging(advancedSettingsHeader, out UIToggledObjects advancedSettingsHeaderToggle)
+                || !HierarchyHelper.TryFindComponentWithLogging(bottomTable, out StringSetter stringSetter)
                 || !HierarchyHelper.TryFindComponentWithLogging(bottomTable, out BoolToIntSetter boolToIntSetter)
                 || !HierarchyHelper.TryFindComponentWithLogging(bottomTable, out ListSetter listSetter))
             {
@@ -32,7 +34,7 @@ namespace SCPlus.plugin.func.tech.expand
 #if (USE_32_COMPAT)
             Plugin.LogWarning($"Could not create tech lock variable, because the mod is on the 32-bit compatibility patch. Switch to the 64-bit Plague Inc build and 64-bit version of the mod to use it.");
 #else
-                CreateBoolSetter(
+                CreateSetter(
                     bottomTableComponent,
                     boolToIntSetter,
                     "EventLocked",
@@ -40,12 +42,48 @@ namespace SCPlus.plugin.func.tech.expand
                     $"40D_{LanguageRegister.SCPLUS_TRANSLATION_KEY}_EventLocked",
                     advancedSettingsHeaderToggle);
 
-                CreateBoolSetter(
+                CreateSetter(
                     bottomTableComponent,
                     boolToIntSetter,
                     "PadLocked",
                     "padlocked",
                     $"40E_{LanguageRegister.SCPLUS_TRANSLATION_KEY}_PadLocked",
+                    advancedSettingsHeaderToggle);
+
+                if (TryCreateAccessScreen(screen, "ApplyPadlockID", IAccess<Technology, string>.Field("applyPadlockId"), out CTechAccessOverlay padlock))
+                {
+                    CreateButton(
+                        bottomTableComponent,
+                        listSetter,
+                        "ApplyPadlockID",
+                        () =>
+                        {
+                            CUIManager.instance.ShowOverlay(padlock);
+                        },
+                        $"40F_{LanguageRegister.SCPLUS_TRANSLATION_KEY}_ApplyPadlockID",
+                        advancedSettingsHeaderToggle);
+                }
+
+                if (TryCreateAccessScreen(screen, "ApplyDevolveID", IAccess<Technology, string>.Field("applyDevolveIds"), out CTechAccessOverlay devolve))
+                {
+                    CreateButton(
+                        bottomTableComponent,
+                        listSetter,
+                        "ApplyDevolveID",
+                        () =>
+                        {
+                            CUIManager.instance.ShowOverlay(devolve);
+                        },
+                        $"40G_{LanguageRegister.SCPLUS_TRANSLATION_KEY}_ApplyDevolveID",
+                        advancedSettingsHeaderToggle);
+                }
+
+                CreateSetter(
+                    bottomTableComponent,
+                    boolToIntSetter,
+                    "SkipIncreaseTypeCost",
+                    "skipIncreaseTypeCost",
+                    $"40H_{LanguageRegister.SCPLUS_TRANSLATION_KEY}_SkipIncreaseTypeCost",
                     advancedSettingsHeaderToggle);
 #endif
 
@@ -117,9 +155,9 @@ namespace SCPlus.plugin.func.tech.expand
             return result;
         }
 
-        private static GameObject CreateBoolSetter(UITable uiTable, BoolToIntSetter boolToIntSetter, string internalName, string variable, string name, UIToggledObjects uiToggle)
+        private static GameObject CreateSetter(UITable uiTable, BoolToIntSetter template, string internalName, string variable, string name, UIToggledObjects uiToggle)
         {
-            GameObject setter = SetterHelper.CreateBoolSetter(uiTable, boolToIntSetter, LanguageRegister.LocalizationKey.TechExtraFunc, internalName, variable, false);
+            GameObject setter = SetterHelper.CreateBoolSetter(uiTable, template, LanguageRegister.LocalizationKey.TechExtraFunc, internalName, variable, false);
             setter.name = name;
 
             if (!HierarchyHelper.TryFindComponentWithLogging(setter.transform, out ToggleSelector selector)
@@ -143,8 +181,20 @@ namespace SCPlus.plugin.func.tech.expand
         }
 
         private static bool TryCreateRequirementScreen<T>(TechManagementScreen screen, string suffix, out T overlay) where T : CTechRequirementOverlay
+            => TryCreateArbitraryScreen(screen, $"Requirement{suffix}", out overlay);
+
+        private static bool TryCreateAccessScreen<T>(TechManagementScreen screen, string name,
+            IAccess<Technology, string> access, out T overlay) where T : CTechAccessOverlay
         {
-            if (!TryCreateScreen($"Requirement{suffix}", out overlay))
+            if (!TryCreateArbitraryScreen(screen, name, out overlay)) return false;
+
+            overlay.Set(access);
+            return true;
+        }
+
+        private static bool TryCreateArbitraryScreen<T>(TechManagementScreen screen, string name, out T overlay) where T : CTechArbitraryOverlay
+        {
+            if (!TryCreateScreen(name, out overlay))
             {
                 return false;
             }

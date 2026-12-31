@@ -544,6 +544,81 @@ namespace SCPlus.plugin.func.lang.localization
                 $"{LanguageRegister.SCPLUS_PREFIX} Lock",
                 $"Determines whether the trait is locked on start.\nWill be visible, but not evolvable as it will show up as \"Locked\", until unlocked through an event.{(Config.expandEventFunctionality.Value ? "\nCheck expanded event functionality for more information." : "\nEnable expanded event functionality for the ability to do that through the UI.")}");
 
+            LanguageRegister.RegisterStringSetter(
+                LANGUAGE,
+                LanguageRegister.LocalizationKey.TechExtraFunc,
+                "PadlockID",
+                $"{LanguageRegister.SCPLUS_PREFIX} Padlock Group",
+                "Non-unique identifier that allows locking this trait by evolving another trait. See \"Padlock Groups\" for more information.",
+                "Group ID");
+
+            LanguageRegister.RegisterSetter(
+                LANGUAGE,
+                LanguageRegister.LocalizationKey.TechExtraFunc,
+                "SkipIncreaseTypeCost",
+                $"{LanguageRegister.SCPLUS_PREFIX} Skip Increase Type Cost",
+                "Determines whether to skip increasing the cost of all traits in its category.");
+
+            LanguageRegister.RegisterSetter(
+                    LANGUAGE,
+                    LanguageRegister.LocalizationKey.TechExtraFunc,
+                    "ApplyPadlockID",
+                    $"{LanguageRegister.SCPLUS_PREFIX} Lock & Unlock Traits",
+                    "Traits which will be locked, or unlocked, when this trait is evolved.");
+
+            LanguageRegister.RegisterLine(
+                    LANGUAGE,
+                    LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.TechExtraFunc, "ApplyPadlockID_Button"),
+                    "Configure");
+
+            LanguageRegister.RegisterTechScreen(
+                    LANGUAGE,
+                    LanguageRegister.LocalizationKey.TechExtraFunc,
+                    "ApplyPadlockID",
+                    "Lock Traits",
+                    new()
+                    {
+                        title = "Lock traits",
+                        instruction = "Every following trait will be locked after this one is evolved, if it was not already. The inverse is not true, it won't unlock anything after devolving!",
+                        help = "Trait which will be locked after this one is evolved."
+                    },
+                    new()
+                    {
+                        title = "Unlock traits",
+                        instruction = "Every following trait will be unlocked after this one is evolved, if it was not already. The inverse is not true, it won't lock anything after devolving!",
+                        help = "Trait which will be unlocked after this one is evolved."
+                    });
+
+            LanguageRegister.RegisterSetter(
+                    LANGUAGE,
+                    LanguageRegister.LocalizationKey.TechExtraFunc,
+                    "ApplyDevolveID",
+                    $"{LanguageRegister.SCPLUS_PREFIX} Devolve & Evolve Traits",
+                    "Traits which will be devolved, or evolved, when this trait is evolved.");
+
+            LanguageRegister.RegisterLine(
+                    LANGUAGE,
+                    LanguageRegister.GetLocalizationTag(LanguageRegister.LocalizationKey.TechExtraFunc, "ApplyDevolveID_Button"),
+                    "Configure");
+
+            LanguageRegister.RegisterTechScreen(
+                    LANGUAGE,
+                    LanguageRegister.LocalizationKey.TechExtraFunc,
+                    "ApplyDevolveID",
+                    "Devolve Traits",
+                    new()
+                    {
+                        title = "Devolve traits",
+                        instruction = "Every following trait will be devolved after this one is evolved, if it was evolved. The inverse is not true, it won't evolve anything after devolving!",
+                        help = "Trait which will be devolved after this one is evolved."
+                    },
+                    new()
+                    {
+                        title = "Evolve traits",
+                        instruction = "Every following trait will be evolved after this one is evolved, if it was not evolved. The inverse is not true, it won't devolve anything after devolving!",
+                        help = "Trait which will be evolved after this one is evolved."
+                    });
+
             if (Config.replaceTraitRequirement.Value)
             {
                 LanguageRegister.RegisterSetter(
