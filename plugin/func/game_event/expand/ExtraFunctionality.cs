@@ -269,8 +269,8 @@ namespace SCPlus.plugin.func.game_event.expand
         internal static readonly string TRANSFER_POPULATION_ID = "SCPLUS_transfer_population";
         internal const char NEGATIVE_TECH_PREFIX = '!';
 
-        internal static readonly IAccess<EventLockTech[]> padlock = IAccess<EventLockTech[]>.For(AccessTools.Field(typeof(DiseaseEffect), "padlockTech"));
-        internal static readonly IAccess<string> evolve = IAccess<string>.For(AccessTools.Field(typeof(DiseaseEffect), "evolveTech"));
+        internal static readonly IAccess<DiseaseEffect, EventLockTech[]> padlock = IAccess<DiseaseEffect, EventLockTech[]>.Property("padlockTech");
+        internal static readonly IAccess<DiseaseEffect, string> evolve = IAccess<DiseaseEffect, string>.Property("evolveTech");
 
         internal static bool IsModdedTree(this EventNode tree) => tree.Type != null && tree.Type.Contains("SCPLUS");
         internal static EventNode Effects(this EventNode tree) => tree.Find("effects", false);

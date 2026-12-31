@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Mono.Cecil;
+using SCPlus.patcher.definition.member;
 
 namespace SCPlus.patcher.impl
 {
@@ -7,8 +8,8 @@ namespace SCPlus.patcher.impl
     {
         protected override string TypeName => nameof(Technology);
 
-        protected override IEnumerable<FieldPatchDefinition> FieldPatches => [
-            new FieldExistencePatchDefinition("padlocked", FieldAttributes.Public, Module.TypeSystem.Boolean)
+        protected override IEnumerable<IMemberPatchDefinition> MemberPatches => [
+            new FieldPatchDefinition.Simple("padlocked", FieldAttributes.Public, Module.TypeSystem.Boolean)
             ];
     }
 }

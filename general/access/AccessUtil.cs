@@ -2,13 +2,13 @@
 {
     internal static class AccessUtil
     {
-        internal static T With<T, F>(this T instance, IAccess<F> access, F value)
+        internal static T With<T, U>(this T instance, IAccess<T, U> access, U value)
         {
             instance.Set(access, value);
             return instance;
         }
 
-        internal static void Set<T, F>(this T instance, IAccess<F> access, F value) => access.Set(instance, value);
-        internal static F Get<T, F>(this T instance, IAccess<F> access) => access.Get(instance);
+        internal static void Set<T, U>(this T instance, IAccess<T, U> access, U value) => access.Set(instance, value);
+        internal static U Get<T, U>(this T instance, IAccess<T, U> access) => access.Get(instance);
     }
 }

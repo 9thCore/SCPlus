@@ -81,7 +81,7 @@ namespace SCPlus.plugin.patch.game_event.expand_functionality
                 return [.. (data ?? []).Concat(extra)];
             }
 
-            private static DiseaseEffect ConcatWith<F>(DiseaseEffect instance, IAccess<F[]> accessor, F[] extra)
+            private static DiseaseEffect ConcatWith<F>(DiseaseEffect instance, IAccess<DiseaseEffect, F[]> accessor, F[] extra)
             {
                 return instance.With(accessor, Concat(instance.Get(accessor), extra));
             }
